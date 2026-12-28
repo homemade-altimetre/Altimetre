@@ -323,177 +323,60 @@
       statusDot: getEl('statusDot'), statusText: getEl('statusText'),
       altValue: getEl('altValue'), altSourceLabel: getEl('altSourceLabel'),
       accValue: getEl('accValue'), demAltValue: getEl('demAltValue'),
-      offsetBadge: getEl( <path d="M-60 580 C 110 470, 260 660, 460 540 C 620 440, 760 600, 890 520"/>
-      <ellipse cx="640" cy="400" rx="160" ry="70" transform="rotate(-18 640 400)"/>
-      <ellipse cx="180" cy="800" rx="150" ry="65" transform="rotate(14 180 800)"/>
-    </g>
-  </svg>
-
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="brand-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
-          </svg>
-        </div>
-        <span>ALTİMETRE</span>
-      </div>
-      <div class="status-pill">
-        <span class="dot" id="statusDot"></span>
-        <span id="statusText">Başlatılıyor</span>
-      </div>
-    </header>
-
-    <div class="tabs hide-in-ride">
-      <button class="tab-btn active" data-tab="cockpit">Kokpit</button>
-      <button class="tab-btn" data-tab="weather">Hava & Basınç</button>
-      <button class="tab-btn" data-tab="logs">Kayıt & Rota</button>
-    </div>
-
-    <div class="quick-toggles">
-      <button class="toggle-btn" id="wakeLockBtn">Ekranı Açık Tut: Kapalı</button>
-      <button class="toggle-btn" id="rideModeBtn">Sürüş Modu: Kapalı</button>
-    </div>
-
-    <section class="tab-panel active" id="tab-cockpit">
-      <div class="compass-bar hide-in-ride">
-        <span>PUSULA / YÖN</span>
-        <span class="compass-dir" id="compassValue">--°</span>
-        <span id="compassCard">--</span>
-      </div>
-
-      <div class="hero-card">
-        <div class="hero-label" id="altSourceLabel">Anlık Rakım (GPS)</div>
-        <div class="altitude-wrap">
-          <span class="altitude-value" id="altValue">--</span>
-          <span class="altitude-unit">m</span>
-        </div>
-
-        <div class="ride-speed-box">
-          <div><div class="ride-stat-val" id="rideSpeedVal">0</div><div class="ride-stat-lbl">km/s</div></div>
-          <div><div class="ride-stat-val" id="rideGradeVal">0%</div><div class="ride-stat-lbl">Eğim</div></div>
-        </div>
-
-        <div class="accuracy-row hide-in-ride">
-          <div class="badge">Doğruluk: <strong id="accValue">--</strong></div>
-          <div class="badge secondary">Ref (DEM): <strong id="demAltValue">-- m</strong></div>
-          <div class="badge cal" id="offsetBadge" style="display:none;">Ofset: <strong id="offsetVal">0 m</strong></div>
-        </div>
-
-        <div class="chart-wrap hide-in-ride">
-          <div class="chart-header">
-            <span>Oturum İrtifa Grafiği</span>
-            <span id="chartRange">Veri toplanıyor...</span>
-          </div>
-          <svg class="sparkline" viewBox="0 0 360 48" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#34d399" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <path id="sparkArea" fill="url(#areaGrad)" d=""/>
-            <path id="sparkLine" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d=""/>
-          </svg>
-        </div>
-      </div>
-
-      <div class="grid hide-in-ride">
-        <div class="card"><div class="card-label"><span>Anlık Hız</span></div><div class="card-value"><span id="speedValue">0</span> <small>km/s</small></div><div class="card-sub" id="coordsShort">Konum bekleniyor</div></div>
-        <div class="card"><div class="card-label"><span>Anlık Eğim</span></div><div class="card-value"><span id="gradeValue">0.0</span> <small>%</small></div><div class="card-sub">Hareket halinde hesaplanır</div></div>
-        <div class="card"><div class="card-label"><span>Toplam Tırmanış</span></div><div class="card-value trend-up">+<span id="gainValue">0</span> <small>m</small></div><div class="card-sub">Maks: <span id="maxAltValue">--</span> m</div></div>
-        <div class="card"><div class="card-label"><span>Toplam İniş</span></div><div class="card-value trend-down">-<span id="lossValue">0</span> <small>m</small></div><div class="card-sub">Min: <span id="minAltValue">--</span> m</div></div>
-      </div>
-
-      <div class="actions hide-in-ride">
-        <button class="action-btn btn-amber" id="calibrateBtn">Referansa Kalibre Et</button>
-        <button class="action-btn btn-secondary" id="resetSessionBtn">Oturumu Sıfırla</button>
-      </div>
-    </section>
-
-    <section class="tab-panel" id="tab-weather">
-      <div class="weather-alert" id="weatherAlert"></div>
-      <div class="grid">
-        <div class="card"><div class="card-label"><span>Sıcaklık</span></div><div class="card-value"><span id="tempValue">--</span> <small>°C</small></div><div class="card-sub">Bulunduğun nokta</div></div>
-        <div class="card"><div class="card-label"><span>Hissedilen (Rüzgar)</span></div><div class="card-value"><span id="feelsValue">--</span> <small>°C</small></div><div class="card-sub">Wind Chill</div></div>
-        <div class="card"><div class="card-label"><span>Rüzgar Hızı</span></div><div class="card-value"><span id="windSpeedValue">--</span> <small>km/s</small></div><div class="card-sub">Yön: <span id="windDirValue">--</span></div></div>
-        <div class="card"><div class="card-label"><span>Bulut / Yağış</span></div><div class="card-value"><span id="cloudValue">--</span> <small>%</small></div><div class="card-sub">Yağış: <span id="precipValue">--</span> mm</div></div>
-        <div class="card"><div class="card-label"><span>Deniz Sev. (QNH)</span><span id="pressTrend"></span></div><div class="card-value"><span id="qnhValue">--</span> <small>hPa</small></div><div class="card-sub">Open-Meteo API</div></div>
-        <div class="card"><div class="card-label"><span>Yüzey Basıncı</span></div><div class="card-value"><span id="surfacePressValue">--</span> <small>hPa</small></div><div class="card-sub">Yerel basınç</div></div>
-        <div class="card card-full"><div class="card-label"><span>+500 m Yukarıda Tahmini Sıcaklık</span></div><div class="card-value"><span id="lapseTempValue">--</span> <small>°C</small></div><div class="card-sub">Standart düşüş: her 100 m'de -0.65°C</div></div>
-      </div>
-      <div class="actions">
-        <button class="action-btn btn-primary" id="refreshApiBtn">Hava & Basıncı Güncelle</button>
-        <button class="action-btn btn-secondary" id="lastApiBtn" disabled>Son: --:--</button>
-      </div>
-    </section>
-
-    <section class="tab-panel" id="tab-logs">
-      <div class="actions">
-        <button class="action-btn btn-primary" id="savePointBtn">+ Noktayı Kaydet</button>
-        <button class="action-btn btn-secondary" id="exportGpxBtn">Rota İndir (.GPX)</button>
-      </div>
-      <div class="log-list" id="logList"><div class="empty-state">Henüz kaydedilmiş bir geçit veya nokta yok.</div></div>
-      <button class="action-btn btn-danger" id="clearLogsBtn" style="width:100%;">Tüm Kayıtları Temizle</button>
-    </section>
-
-    <div class="error-msg" id="errorMsg"></div>
-  </div>
-
-  <script>
-    window.addEventListener('error', function (e) {
-      var errEl = document.getElementById('errorMsg');
-      if (errEl) errEl.textContent = 'Hata: ' + e.message;
-    });
-
-    const getEl = (id) => document.getElementById(id);
-    const els = {
-      statusDot: getEl('statusDot'),
-      statusText: getEl('statusText'),
-      altValue: getEl('altValue'),
-      altSourceLabel: getEl('altSourceLabel'),
-      accValue: getEl('accValue'),
-      demAltValue: getEl('demAltValue'),
-      offsetBadge: getEl('offsetBadge'),
-      offsetVal: getEl('offsetVal'),
-      speedValue: getEl('speedValue'),
-      rideSpeedVal: getEl('rideSpeedVal'),
-      gradeValue: getEl('gradeValue'),
-      rideGradeVal: getEl('rideGradeVal'),
-      coordsShort: getEl('coordsShort'),
-      gainValue: getEl('gainValue'),
-      lossValue: getEl('lossValue'),
-      maxAltValue: getEl('maxAltValue'),
-      minAltValue: getEl('minAltValue'),
-      compassValue: getEl('compassValue'),
-      compassCard: getEl('compassCard'),
-      sparkLine: getEl('sparkLine'),
-      sparkArea: getEl('sparkArea'),
-      chartRange: getEl('chartRange'),
-      tempValue: getEl('tempValue'),
-      feelsValue: getEl('feelsValue'),
-      windSpeedValue: getEl('windSpeedValue'),
-      windDirValue: getEl('windDirValue'),
-      cloudValue: getEl('cloudValue'),
-      precipValue: getEl('precipValue'),
-      qnhValue: getEl('qnhValue'),
-      surfacePressValue: getEl('surfacePressValue'),
-      pressTrend: getEl('pressTrend'),
+      offsetBadge: getEl('offsetBadge'), offsetVal: getEl('offsetVal'),
+      speedValue: getEl('speedValue'), rideSpeedVal: getEl('rideSpeedVal'),
+      gradeValue: getEl('gradeValue'), rideGradeVal: getEl('rideGradeVal'),
+      coordsShort: getEl('coordsShort'), gainValue: getEl('gainValue'),
+      lossValue: getEl('lossValue'), maxAltValue: getEl('maxAltValue'),
+      minAltValue: getEl('minAltValue'), compassValue: getEl('compassValue'),
+      compassCard: getEl('compassCard'), sparkLine: getEl('sparkLine'),
+      sparkArea: getEl('sparkArea'), chartRange: getEl('chartRange'),
+      tempValue: getEl('tempValue'), feelsValue: getEl('feelsValue'),
+      rideChillValue: getEl('rideChillValue'), rideChillSub: getEl('rideChillSub'),
+      windSpeedValue: getEl('windSpeedValue'), windDirValue: getEl('windDirValue'),
+      windArrow: getEl('windArrow'), cloudValue: getEl('cloudValue'),
+      precipValue: getEl('precipValue'), qnhValue: getEl('qnhValue'),
+      surfacePressValue: getEl('surfacePressValue'), pressTrend: getEl('pressTrend'),
+      sunCountdown: getEl('sunCountdown'), sunTimesSub: getEl('sunTimesSub'),
       lapseTempValue: getEl('lapseTempValue'),
-      weatherAlert: getEl('weatherAlert'),
-      lastApiBtn: getEl('lastApiBtn'),
-      logList: getEl('logList'),
-      errorMsg: getEl('errorMsg'),
-      wakeLockBtn: getEl('wakeLockBtn'),
-      rideModeBtn: getEl('rideModeBtn'),
-      calibrateBtn: getEl('calibrateBtn'),
-      resetSessionBtn: getEl('resetSessionBtn'),
-      refreshApiBtn: getEl('refreshApiBtn'),
-      savePointBtn: getEl('savePointBtn'),
-      exportGpxBtn: getEl('exportGpxBtn'),
-      clearLogsBtn: getEl('clearLogsBtn')
+      iceAlertCockpit: getEl('iceAlertCockpit'), iceAlertWeather: getEl('iceAlertWeather'),
+      weatherAlert: getEl('weatherAlert'), lastApiBtn: getEl('lastApiBtn'),
+      logList: getEl('logList'), errorMsg: getEl('errorMsg'),
+      wakeLockBtn: getEl('wakeLockBtn'), rideModeBtn: getEl('rideModeBtn'),
+      calibrateBtn: getEl('calibrateBtn'), resetSessionBtn: getEl('resetSessionBtn'),
+      refreshApiBtn: getEl('refreshApiBtn'), savePointBtn: getEl('savePointBtn'),
+      exportGpxBtn: getEl('exportGpxBtn'), clearLogsBtn: getEl('clearLogsBtn')
     };
+
+    let map = null, userMarker = null, logMarkers = [];
+    function initMap(lat, lon) {
+      if (typeof L === 'undefined') return;
+      if (!map) {
+        map = L.map('map').setView([lat, lon], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18, attribution: '&copy; OSM'
+        }).addTo(map);
+      }
+      if (!userMarker) {
+        userMarker = L.circleMarker([lat, lon], {
+          radius: 7, fillColor: '#34d399', color: '#052016', weight: 2, fillOpacity: 1
+        }).addTo(map).bindPopup('Konumun');
+      } else {
+        userMarker.setLatLng([lat, lon]);
+      }
+      refreshMapPins();
+    }
+
+    function refreshMapPins() {
+      if (!map || typeof L === 'undefined') return;
+      logMarkers.forEach(m => map.removeLayer(m));
+      logMarkers = [];
+      savedLogs.forEach(log => {
+        const m = L.marker([parseFloat(log.lat), parseFloat(log.lon)])
+          .addTo(map).bindPopup('<b>' + log.alt + ' m</b><br>' + log.time);
+        logMarkers.push(m);
+      });
+    }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -501,10 +384,15 @@
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
         getEl('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'logs' && map) {
+          setTimeout(() => { map.invalidateSize(); }, 150);
+        }
       });
     });
 
     let rawAlt = null, altOffset = 0, currentAlt = null, demElevation = null;
+    let currentTempC = null, currentWindKmh = 0, currentSpeedKmh = 0;
+    let sunsetIso = null, sunriseIso = null;
     let maxAltitude = null, minAltitude = null, totalGain = 0, totalLoss = 0;
     let lastStablePoint = null, lastLat = null, lastLon = null, lastQnh = null, lastApiFetch = 0;
     let altHistory = [], trackPoints = [], wakeLock = null;
@@ -524,6 +412,57 @@
       return dirs[Math.round(d / 45) % 8] + ' (' + d + '°)';
     }
 
+    function calcWindChill(tempC, kmh) {
+      if (tempC === null || isNaN(tempC)) return null;
+      if (kmh <= 4.8 || tempC > 15) return tempC;
+      const v = Math.pow(kmh, 0.16);
+      return 13.12 + 0.6215 * tempC - 11.37 * v + 0.3965 * tempC * v;
+    }
+
+    function updateRideWindChill() {
+      if (currentTempC === null) return;
+      const effectiveWind = Math.max(currentWindKmh, currentSpeedKmh);
+      const wc = calcWindChill(currentTempC, effectiveWind);
+      els.rideChillValue.textContent = wc.toFixed(1);
+      if (currentSpeedKmh > 5) {
+        els.rideChillSub.textContent = currentSpeedKmh + ' km/s sürüş hızında hissedilen sıcaklık';
+      } else {
+        els.rideChillSub.textContent = 'Hareket ettiğinde sürüş hızına göre güncellenir';
+      }
+    }
+
+    function updateIceAlerts() {
+      if (currentTempC === null) return;
+      const highTemp = currentTempC - 3.25;
+      let msg = '';
+      if (currentTempC <= 3) {
+        msg = 'Dikkat: Sıcaklık ' + currentTempC.toFixed(1) + '°C — Gizli buzlanma (siyah buz) riski var!';
+      } else if (highTemp <= 2) {
+        msg = 'Not: +500 m yukarıda tahmini sıcaklık ' + highTemp.toFixed(1) + '°C (buzlanma riski).';
+      }
+      els.iceAlertCockpit.textContent = msg;
+      els.iceAlertWeather.textContent = msg;
+      els.iceAlertCockpit.classList.toggle('show', msg !== '');
+      els.iceAlertWeather.classList.toggle('show', msg !== '');
+    }
+
+    function updateSunCountdown() {
+      if (!sunsetIso || !sunriseIso) return;
+      const now = Date.now();
+      const setT = new Date(sunsetIso).getTime();
+      const riseT = new Date(sunriseIso).getTime();
+      const fmt = (iso) => new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      els.sunTimesSub.textContent = 'Gün doğumu: ' + fmt(sunriseIso) + ' • Gün batımı: ' + fmt(sunsetIso);
+
+      if (now < setT) {
+        const diffMin = Math.floor((setT - now) / 60000);
+        const h = Math.floor(diffMin / 60), m = diffMin % 60;
+        els.sunCountdown.textContent = 'Kararmasına ' + (h > 0 ? h + ' sa ' : '') + m + ' dk kaldı';
+      } else {
+        els.sunCountdown.textContent = 'Hava karardı (Gece sürüşü)';
+      }
+    }
+
     function haversineMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000, toRad = d => d * Math.PI / 180;
       const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
@@ -533,10 +472,8 @@
 
     function updateSparkline() {
       if (altHistory.length < 2) {
-        els.sparkLine.setAttribute('d', '');
-        els.sparkArea.setAttribute('d', '');
-        els.chartRange.textContent = 'Veri toplanıyor...';
-        return;
+        els.sparkLine.setAttribute('d', ''); els.sparkArea.setAttribute('d', '');
+        els.chartRange.textContent = 'Veri toplanıyor...'; return;
       }
       const minVal = Math.min.apply(null, altHistory);
       const maxVal = Math.max.apply(null, altHistory);
@@ -552,11 +489,12 @@
     function renderLogs() {
       if (!savedLogs.length) {
         els.logList.innerHTML = '<div class="empty-state">Henüz kaydedilmiş bir geçit veya nokta yok.</div>';
-        return;
+        refreshMapPins(); return;
       }
       els.logList.innerHTML = savedLogs.map((log, i) =>
         '<div class="log-item"><div class="log-main"><div class="log-title">' + log.alt + ' m' + (log.qnh ? ' • ' + log.qnh + ' hPa' : '') + '</div><div class="log-meta">' + log.time + ' • ' + log.lat + ', ' + log.lon + '</div></div><button class="log-del" onclick="deleteLog(' + i + ')">Sil</button></div>'
       ).join('');
+      refreshMapPins();
     }
 
     window.deleteLog = (idx) => {
@@ -567,12 +505,14 @@
 
     async function fetchOpenMeteo(lat, lon) {
       try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(5) + '&longitude=' + lon.toFixed(5) + '&current=temperature_2m,apparent_temperature,precipitation,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m';
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(5) + '&longitude=' + lon.toFixed(5) + '&current=temperature_2m,apparent_temperature,precipitation,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1';
         const res = await fetch(url);
         if (!res.ok) throw new Error('API yanıt vermedi');
         const data = await res.json();
         if (data.current) {
           const c = data.current;
+          currentTempC = c.temperature_2m;
+          currentWindKmh = c.wind_speed_10m;
           const newQnh = Math.round(c.pressure_msl * 10) / 10;
           if (lastQnh !== null) {
             const diff = newQnh - lastQnh;
@@ -588,16 +528,23 @@
           els.feelsValue.textContent = c.apparent_temperature.toFixed(1);
           els.windSpeedValue.textContent = Math.round(c.wind_speed_10m);
           els.windDirValue.textContent = degToCompass(c.wind_direction_10m);
+          els.windArrow.style.transform = 'rotate(' + ((c.wind_direction_10m + 180) % 360) + 'deg)';
           els.cloudValue.textContent = c.cloud_cover;
           els.precipValue.textContent = c.precipitation;
           els.lapseTempValue.textContent = (c.temperature_2m - 3.25).toFixed(1);
+          updateRideWindChill();
+          updateIceAlerts();
+        }
+        if (data.daily && data.daily.sunrise && data.daily.sunset) {
+          sunriseIso = data.daily.sunrise[0];
+          sunsetIso = data.daily.sunset[0];
+          updateSunCountdown();
         }
         if (typeof data.elevation === 'number') {
           demElevation = Math.round(data.elevation);
           els.demAltValue.textContent = demElevation + ' m';
         }
-        const now = new Date();
-        els.lastApiBtn.textContent = 'Son: ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        els.lastApiBtn.textContent = 'Son: ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
         lastApiFetch = Date.now();
         els.errorMsg.textContent = '';
       } catch (err) {
@@ -607,11 +554,11 @@
 
     function handlePosition(pos) {
       const c = pos.coords;
-      lastLat = c.latitude;
-      lastLon = c.longitude;
+      lastLat = c.latitude; lastLon = c.longitude;
       setStatus('active', 'GPS Aktif');
       els.errorMsg.textContent = '';
       els.coordsShort.textContent = c.latitude.toFixed(4) + ', ' + c.longitude.toFixed(4);
+      initMap(c.latitude, c.longitude);
 
       if (c.altitude !== null && !isNaN(c.altitude)) {
         rawAlt = c.altitude;
@@ -638,7 +585,6 @@
         } else {
           lastStablePoint = { lat: c.latitude, lon: c.longitude, alt: adjAlt };
         }
-
         altHistory.push(adjAlt);
         if (altHistory.length > MAX_SPARK) altHistory.shift();
         updateSparkline();
@@ -648,9 +594,10 @@
       if (c.altitudeAccuracy !== null && !isNaN(c.altitudeAccuracy)) els.accValue.textContent = '±' + Math.round(c.altitudeAccuracy) + ' m';
       else if (c.accuracy !== null && !isNaN(c.accuracy)) els.accValue.textContent = '±' + Math.round(c.accuracy) + ' m';
 
-      const kmh = (c.speed !== null && c.speed >= 0) ? Math.round(c.speed * 3.6) : 0;
-      els.speedValue.textContent = kmh;
-      els.rideSpeedVal.textContent = kmh;
+      currentSpeedKmh = (c.speed !== null && c.speed >= 0) ? Math.round(c.speed * 3.6) : 0;
+      els.speedValue.textContent = currentSpeedKmh;
+      els.rideSpeedVal.textContent = currentSpeedKmh;
+      updateRideWindChill();
 
       if (c.heading !== null && !isNaN(c.heading)) {
         const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
@@ -734,6 +681,7 @@
       const a = document.createElement('a'); a.href = url; a.download = 'altimetre-rota.gpx'; a.click(); URL.revokeObjectURL(url);
     });
 
+    setInterval(updateSunCountdown, 60000);
     renderLogs();
     if ('geolocation' in navigator) {
       setStatus('', 'Aranıyor...');
