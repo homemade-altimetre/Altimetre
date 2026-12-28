@@ -15,7 +15,6 @@
     :root {
       --bg: #0a1210;
       --glass: rgba(19, 31, 28, 0.74);
-      --glass-strong: rgba(14, 24, 21, 0.92);
       --glass-border: rgba(52, 211, 153, 0.16);
       --glass-border-subtle: rgba(255, 255, 255, 0.07);
       --text: #f0fdf4;
@@ -27,12 +26,7 @@
       --red: #f87171;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -46,475 +40,89 @@
       flex-direction: column;
       padding: env(safe-area-inset-top, 12px) 14px env(safe-area-inset-bottom, 18px) 14px;
       user-select: none;
-      position: relative;
       overflow-x: hidden;
     }
 
-    /* Sürüş Modu (OLED Siyah, Yüksek Kontrast) */
-    body.ride-mode {
-      background: #000000 !important;
-    }
-    body.ride-mode .topo-bg,
-    body.ride-mode .hide-in-ride {
-      display: none !important;
-    }
-    body.ride-mode .hero-card {
-      background: #060a09;
-      border-color: rgba(52, 211, 153, 0.35);
-      padding: 36px 20px;
-    }
-    body.ride-mode .altitude-value {
-      font-size: 6.2rem;
-    }
-    body.ride-mode .ride-speed-box {
-      display: flex !important;
-    }
+    body.ride-mode { background: #000000 !important; }
+    body.ride-mode .topo-bg, body.ride-mode .hide-in-ride { display: none !important; }
+    body.ride-mode .hero-card { background: #060a09; border-color: rgba(52, 211, 153, 0.35); padding: 36px 20px; }
+    body.ride-mode .altitude-value { font-size: 6.2rem; }
+    body.ride-mode .ride-speed-box { display: flex !important; }
 
-    .topo-bg {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.2;
-    }
+    .topo-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.2; }
+    .container { position: relative; z-index: 1; width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 11px; flex: 1; }
 
-    .container {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 460px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      flex: 1;
-    }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; letter-spacing: 1.2px; }
+    .brand-icon { width: 28px; height: 28px; border-radius: 8px; background: var(--emerald-dim); border: 1px solid var(--glass-border); display: grid; place-items: center; }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px 2px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      letter-spacing: 1.2px;
-    }
-
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--emerald-dim);
-      border: 1px solid var(--glass-border);
-      display: grid;
-      place-items: center;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .status-pill {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--glass);
-      border: 1px solid var(--glass-border-subtle);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--muted);
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--amber);
-    }
+    .status-pill { font-size: 0.7rem; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-border-subtle); display: flex; align-items: center; gap: 6px; color: var(--muted); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
     .dot.active { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
     .dot.error { background: var(--red); }
 
-    /* Sekme Çubuğu */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--glass);
-      padding: 4px;
-      border-radius: 14px;
-      border: 1px solid var(--glass-border-subtle);
-    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--glass); padding: 4px; border-radius: 14px; border: 1px solid var(--glass-border-subtle); }
+    .tab-btn { background: transparent; color: var(--muted); border: none; border-radius: 10px; padding: 9px 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.25); }
 
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
+    .tab-panel { display: none; flex-direction: column; gap: 11px; }
+    .tab-panel.active { display: flex; }
 
-    .tab-btn.active {
-      background: var(--emerald-dim);
-      color: var(--emerald);
-      border: 1px solid rgba(52, 211, 153, 0.25);
-    }
+    .quick-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .toggle-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border-radius: 12px; background: var(--glass); border: 1px solid var(--glass-border-subtle); color: var(--muted); font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+    .toggle-btn.on { background: var(--emerald-dim); border-color: rgba(52, 211, 153, 0.35); color: var(--emerald); }
 
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 11px;
-    }
-    .tab-panel.active {
-      display: flex;
-    }
+    .hero-card { background: linear-gradient(160deg, rgba(22, 42, 36, 0.85) 0%, rgba(12, 21, 19, 0.9) 100%); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 22px; padding: 20px 18px 16px 18px; text-align: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
+    .hero-label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted); margin-bottom: 4px; }
+    .altitude-wrap { display: flex; justify-content: center; align-items: baseline; gap: 4px; }
+    .altitude-value { font-size: 4.5rem; font-weight: 800; line-height: 0.95; letter-spacing: -2px; font-variant-numeric: tabular-nums; color: #fff; }
+    .altitude-unit { font-size: 1.3rem; font-weight: 600; color: var(--emerald); }
 
-    /* Hızlı Araçlar (Wake Lock & Sürüş Modu) */
-    .quick-toggles {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .ride-speed-box { display: none; justify-content: space-around; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(52, 211, 153, 0.2); }
+    .ride-stat-val { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--emerald); }
+    .ride-stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 
-    .toggle-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 10px;
-      border-radius: 12px;
-      background: var(--glass);
-      border: 1px solid var(--glass-border-subtle);
-      color: var(--muted);
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .toggle-btn.on {
-      background: var(--emerald-dim);
-      border-color: rgba(52, 211, 153, 0.35);
-      color: var(--emerald);
-    }
+    .accuracy-row { display: flex; justify-content: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 500; font-variant-numeric: tabular-nums; background: var(--emerald-dim); border: 1px solid rgba(52, 211, 153, 0.24); color: var(--emerald); }
+    .badge.secondary { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.25); color: var(--sky); }
+    .badge.cal { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.3); color: var(--amber); }
 
-    /* Ana Rakım Kartı */
-    .hero-card {
-      background: linear-gradient(160deg, rgba(22, 42, 36, 0.85) 0%, rgba(12, 21, 19, 0.9) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      border-radius: 22px;
-      padding: 20px 18px 16px 18px;
-      text-align: center;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
+    .chart-wrap { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+    .chart-header { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
+    .sparkline { width: 100%; height: 48px; display: block; }
 
-    .hero-label {
-      font-size: 0.68rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 1.6px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+    .compass-bar { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 12px; padding: 8px 13px; display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); }
+    .compass-dir { color: var(--emerald); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    .altitude-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: baseline;
-      gap: 4px;
-    }
-
-    .altitude-value {
-      font-size: 4.5rem;
-      font-weight: 800;
-      line-height: 0.95;
-      letter-spacing: -2px;
-      font-variant-numeric: tabular-nums;
-      color: #fff;
-    }
-
-    .altitude-unit {
-      font-size: 1.3rem;
-      font-weight: 600;
-      color: var(--emerald);
-    }
-
-    .ride-speed-box {
-      display: none;
-      justify-content: space-around;
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(52, 211, 153, 0.2);
-    }
-    .ride-stat-val {
-      font-size: 2.2rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--emerald);
-    }
-    .ride-stat-lbl {
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .accuracy-row {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      background: var(--emerald-dim);
-      border: 1px solid rgba(52, 211, 153, 0.24);
-      color: var(--emerald);
-    }
-    .badge.secondary {
-      background: rgba(56, 189, 248, 0.12);
-      border-color: rgba(56, 189, 248, 0.25);
-      color: var(--sky);
-    }
-    .badge.cal {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.3);
-      color: var(--amber);
-    }
-
-    .chart-wrap {
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.66rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 5px;
-    }
-
-    .sparkline {
-      width: 100%;
-      height: 48px;
-      display: block;
-    }
-
-    /* Pusula Şeridi */
-    .compass-bar {
-      background: var(--glass);
-      border: 1px solid var(--glass-border-subtle);
-      border-radius: 12px;
-      padding: 8px 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .compass-dir {
-      color: var(--emerald);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Kartlar */
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    .card {
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--glass-border-subtle);
-      border-radius: 16px;
-      padding: 13px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .card-full {
-      grid-column: 1 / -1;
-    }
-
-    .card-label {
-      font-size: 0.65rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .card-value {
-      font-size: 1.38rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .card-value small {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .card-sub {
-      font-size: 0.68rem;
-      color: var(--muted);
-    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .card { background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--glass-border-subtle); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 4px; }
+    .card-full { grid-column: 1 / -1; }
+    .card-label { font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .card-value { font-size: 1.38rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+    .card-value small { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+    .card-sub { font-size: 0.68rem; color: var(--muted); }
 
     .trend-up { color: var(--emerald); }
     .trend-down { color: var(--amber); }
 
-    .weather-alert {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      color: #fde68a;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.78rem;
-      display: none;
-    }
+    .weather-alert { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: 0.78rem; display: none; }
     .weather-alert.show { display: block; }
 
-    /* Kayıt Listesi */
-    .log-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 290px;
-      overflow-y: auto;
-    }
+    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+    .log-item { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 13px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
+    .log-main { display: flex; flex-direction: column; gap: 2px; }
+    .log-title { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .log-meta { font-size: 0.69rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .log-del { background: rgba(248, 113, 113, 0.12); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.25); border-radius: 8px; padding: 6px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .empty-state { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 24px 12px; background: var(--glass); border-radius: 14px; border: 1px dashed var(--glass-border-subtle); }
 
-    .log-item {
-      background: var(--glass);
-      border: 1px solid var(--glass-border-subtle);
-      border-radius: 13px;
-      padding: 11px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-    }
-
-    .log-main {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .log-title {
-      font-weight: 700;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .log-meta {
-      font-size: 0.69rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .log-del {
-      background: rgba(248, 113, 113, 0.12);
-      color: var(--red);
-      border: 1px solid rgba(248, 113, 113, 0.25);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .empty-state {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      padding: 24px 12px;
-      background: var(--glass);
-      border-radius: 14px;
-      border: 1px dashed var(--glass-border-subtle);
-    }
-
-    /* Butonlar */
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    button.action-btn {
-      border: none;
-      border-radius: 13px;
-      padding: 13px 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.1s ease;
-    }
-    button.action-btn:active { transform: scale(0.97); }
-
-    .btn-primary {
-      background: var(--emerald);
-      color: #052016;
-    }
-    .btn-secondary {
-      background: var(--glass);
-      color: var(--text);
-      border: 1px solid var(--glass-border-subtle);
-    }
-    .btn-amber {
-      background: rgba(245, 158, 11, 0.16);
-      color: var(--amber);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-    }
-    .btn-danger {
-      background: rgba(248, 113, 113, 0.14);
-      color: var(--red);
-      border: 1px solid rgba(248, 113, 113, 0.28);
-    }
-
-    .error-msg {
-      color: var(--red);
-      font-size: 0.76rem;
-      text-align: center;
-      min-height: 1em;
-    }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    button.action-btn { border: none; border-radius: 13px; padding: 13px 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--emerald); color: #052016; }
+    .btn-secondary { background: var(--glass); color: var(--text); border: 1px solid var(--glass-border-subtle); }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .btn-danger { background: rgba(248, 113, 113, 0.14); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.28); }
+    .error-msg { color: var(--red); font-size: 0.76rem; text-align: center; min-height: 1.2em; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -522,12 +130,8 @@
     <g stroke="#34d399" stroke-width="1.2">
       <path d="M-80 220 C 120 120, 280 340, 480 210 C 640 100, 740 240, 880 180"/>
       <path d="M-80 280 C 140 180, 300 390, 500 260 C 660 150, 750 290, 880 230"/>
-      <path d="M-80 340 C 150 240, 320 440, 520 310 C 680 200, 760 340, 880 280"/>
       <path d="M-60 580 C 110 470, 260 660, 460 540 C 620 440, 760 600, 890 520"/>
-      <path d="M-60 640 C 130 530, 280 710, 480 590 C 640 490, 770 650, 890 570"/>
-      <path d="M-60 700 C 150 590, 300 760, 500 640 C 660 540, 780 700, 890 620"/>
       <ellipse cx="640" cy="400" rx="160" ry="70" transform="rotate(-18 640 400)"/>
-      <ellipse cx="640" cy="400" rx="115" ry="48" transform="rotate(-18 640 400)"/>
       <ellipse cx="180" cy="800" rx="150" ry="65" transform="rotate(14 180 800)"/>
     </g>
   </svg>
@@ -542,28 +146,23 @@
         </div>
         <span>ALTİMETRE</span>
       </div>
-      <div class="header-right">
-        <div class="status-pill">
-          <span class="dot" id="statusDot"></span>
-          <span id="statusText">Bekleniyor</span>
-        </div>
+      <div class="status-pill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Başlatılıyor</span>
       </div>
     </header>
 
-    <!-- Sekmeler -->
     <div class="tabs hide-in-ride">
       <button class="tab-btn active" data-tab="cockpit">Kokpit</button>
       <button class="tab-btn" data-tab="weather">Hava & Basınç</button>
       <button class="tab-btn" data-tab="logs">Kayıt & Rota</button>
     </div>
 
-    <!-- Hızlı Butonlar -->
     <div class="quick-toggles">
       <button class="toggle-btn" id="wakeLockBtn">Ekranı Açık Tut: Kapalı</button>
       <button class="toggle-btn" id="rideModeBtn">Sürüş Modu: Kapalı</button>
     </div>
 
-    <!-- SEKME 1: KOKPİT -->
     <section class="tab-panel active" id="tab-cockpit">
       <div class="compass-bar hide-in-ride">
         <span>PUSULA / YÖN</span>
@@ -579,14 +178,8 @@
         </div>
 
         <div class="ride-speed-box">
-          <div>
-            <div class="ride-stat-val" id="rideSpeedVal">0</div>
-            <div class="ride-stat-lbl">km/s</div>
-          </div>
-          <div>
-            <div class="ride-stat-val" id="rideGradeVal">0%</div>
-            <div class="ride-stat-lbl">Eğim</div>
-          </div>
+          <div><div class="ride-stat-val" id="rideSpeedVal">0</div><div class="ride-stat-lbl">km/s</div></div>
+          <div><div class="ride-stat-val" id="rideGradeVal">0%</div><div class="ride-stat-lbl">Eğim</div></div>
         </div>
 
         <div class="accuracy-row hide-in-ride">
@@ -614,29 +207,10 @@
       </div>
 
       <div class="grid hide-in-ride">
-        <div class="card">
-          <div class="card-label"><span>Anlık Hız</span></div>
-          <div class="card-value"><span id="speedValue">0</span> <small>km/s</small></div>
-          <div class="card-sub" id="coordsShort">Konum bekleniyor</div>
-        </div>
-
-        <div class="card">
-          <div class="card-label"><span>Anlık Eğim</span></div>
-          <div class="card-value"><span id="gradeValue">0.0</span> <small>%</small></div>
-          <div class="card-sub">Hareket halinde hesaplanır</div>
-        </div>
-
-        <div class="card">
-          <div class="card-label"><span>Toplam Tırmanış</span></div>
-          <div class="card-value trend-up">+<span id="gainValue">0</span> <small>m</small></div>
-          <div class="card-sub">Maks: <span id="maxAltValue">--</span> m</div>
-        </div>
-
-        <div class="card">
-          <div class="card-label"><span>Toplam İniş</span></div>
-          <div class="card-value trend-down">-<span id="lossValue">0</span> <small>m</small></div>
-          <div class="card-sub">Min: <span id="minAltValue">--</span> m</div>
-        </div>
+        <div class="card"><div class="card-label"><span>Anlık Hız</span></div><div class="card-value"><span id="speedValue">0</span> <small>km/s</small></div><div class="card-sub" id="coordsShort">Konum bekleniyor</div></div>
+        <div class="card"><div class="card-label"><span>Anlık Eğim</span></div><div class="card-value"><span id="gradeValue">0.0</span> <small>%</small></div><div class="card-sub">Hareket halinde hesaplanır</div></div>
+        <div class="card"><div class="card-label"><span>Toplam Tırmanış</span></div><div class="card-value trend-up">+<span id="gainValue">0</span> <small>m</small></div><div class="card-sub">Maks: <span id="maxAltValue">--</span> m</div></div>
+        <div class="card"><div class="card-label"><span>Toplam İniş</span></div><div class="card-value trend-down">-<span id="lossValue">0</span> <small>m</small></div><div class="card-sub">Min: <span id="minAltValue">--</span> m</div></div>
       </div>
 
       <div class="actions hide-in-ride">
@@ -645,56 +219,103 @@
       </div>
     </section>
 
-    <!-- SEKME 2: HAVA & BASINÇ -->
     <section class="tab-panel" id="tab-weather">
       <div class="weather-alert" id="weatherAlert"></div>
-
       <div class="grid">
-        <div class="card">
-          <div class="card-label"><span>Sıcaklık</span></div>
-          <div class="card-value"><span id="tempValue">--</span> <small>°C</small></div>
-          <div class="card-sub">Bulunduğun nokta</div>
-        </div>
-
-        <div class="card">
-          <div class="card-label"><span>Hissedilen (Rüzgar)</span></div>
-          <div class="card-value"><span id="feelsValue">--</span> <small>°C</small></div>
-          <div class="card-sub">Wind Chill</div>
-        </div>
-
-        <div class="card">
-          <div class="card-label"><span>Rüzgar Hızı</span></div>
-          <div class="card-value"><span id="windSpeedValue">--</span> <small>km/s</small></div>
-          <div class="card-sub">Yön: <span id="windDirValue">--</span></div>
-        </div>
-
-        <div class="card">
-          <div class="card-label"><span>Bulut / Yağış</span></div>
-          <div class="card-value"><span id="cloudValue">--</span> <small>%</small></div>
-          <div class="card-sub">Yağış: <span id="precipValue">--</span> mm</div>
-        </div>
-
-        <div class="card">
-          <div class="card-label">
-            <span>Deniz Sev. (QNH)</span>
-            <span id="pressTrend"></span>
-          </div>
-          <div class="card-value"><span id="qnhValue">--</span> <small>hPa</small></div>
-          <div class="card-sub">Open-Meteo API</div>
-        </div>
-
-        <div class="card">
-          <div class="card-label"><span>Yüzey Basıncı</span></div>
-          <div class="card-value"><span id="surfacePressValue">--</span> <small>hPa</small></div>
-          <div class="card-sub">Yerel basınç</div>
-        </div>
-
-        <div class="card card-full">
-          <div class="card-label"><span>+500 m Yukarıda Tahmini Sıcaklık</span></div>
-          <div class="card-value"><span id="lapseTempValue">--</span> <small>°C</small></div>
-          <div class="card-sub">Standart düşüş: her 100 m'de -0.65°C (geçit/zirve planlaması için)</div>
-        </div>
+        <div class="card"><div class="card-label"><span>Sıcaklık</span></div><div class="card-value"><span id="tempValue">--</span> <small>°C</small></div><div class="card-sub">Bulunduğun nokta</div></div>
+        <div class="card"><div class="card-label"><span>Hissedilen (Rüzgar)</span></div><div class="card-value"><span id="feelsValue">--</span> <small>°C</small></div><div class="card-sub">Wind Chill</div></div>
+        <div class="card"><div class="card-label"><span>Rüzgar Hızı</span></div><div class="card-value"><span id="windSpeedValue">--</span> <small>km/s</small></div><div class="card-sub">Yön: <span id="windDirValue">--</span></div></div>
+        <div class="card"><div class="card-label"><span>Bulut / Yağış</span></div><div class="card-value"><span id="cloudValue">--</span> <small>%</small></div><div class="card-sub">Yağış: <span id="precipValue">--</span> mm</div></div>
+        <div class="card"><div class="card-label"><span>Deniz Sev. (QNH)</span><span id="pressTrend"></span></div><div class="card-value"><span id="qnhValue">--</span> <small>hPa</small></div><div class="card-sub">Open-Meteo API</div></div>
+        <div class="card"><div class="card-label"><span>Yüzey Basıncı</span></div><div class="card-value"><span id="surfacePressValue">--</span> <small>hPa</small></div><div class="card-sub">Yerel basınç</div></div>
+        <div class="card card-full"><div class="card-label"><span>+500 m Yukarıda Tahmini Sıcaklık</span></div><div class="card-value"><span id="lapseTempValue">--</span> <small>°C</small></div><div class="card-sub">Standart düşüş: her 100 m'de -0.65°C</div></div>
       </div>
-
       <div class="actions">
-        <button class="action-btn btn-primary" id=
+        <button class="action-btn btn-primary" id="refreshApiBtn">Hava & Basıncı Güncelle</button>
+        <button class="action-btn btn-secondary" id="lastApiBtn" disabled>Son: --:--</button>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-logs">
+      <div class="actions">
+        <button class="action-btn btn-primary" id="savePointBtn">+ Noktayı Kaydet</button>
+        <button class="action-btn btn-secondary" id="exportGpxBtn">Rota İndir (.GPX)</button>
+      </div>
+      <div class="log-list" id="logList"><div class="empty-state">Henüz kaydedilmiş bir geçit veya nokta yok.</div></div>
+      <button class="action-btn btn-danger" id="clearLogsBtn" style="width:100%;">Tüm Kayıtları Temizle</button>
+    </section>
+
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <script>
+    window.addEventListener('error', function (e) {
+      var errEl = document.getElementById('errorMsg');
+      if (errEl) errEl.textContent = 'Hata: ' + e.message;
+    });
+
+    const getEl = (id) => document.getElementById(id);
+    const els = {
+      statusDot: getEl('statusDot'),
+      statusText: getEl('statusText'),
+      altValue: getEl('altValue'),
+      altSourceLabel: getEl('altSourceLabel'),
+      accValue: getEl('accValue'),
+      demAltValue: getEl('demAltValue'),
+      offsetBadge: getEl('offsetBadge'),
+      offsetVal: getEl('offsetVal'),
+      speedValue: getEl('speedValue'),
+      rideSpeedVal: getEl('rideSpeedVal'),
+      gradeValue: getEl('gradeValue'),
+      rideGradeVal: getEl('rideGradeVal'),
+      coordsShort: getEl('coordsShort'),
+      gainValue: getEl('gainValue'),
+      lossValue: getEl('lossValue'),
+      maxAltValue: getEl('maxAltValue'),
+      minAltValue: getEl('minAltValue'),
+      compassValue: getEl('compassValue'),
+      compassCard: getEl('compassCard'),
+      sparkLine: getEl('sparkLine'),
+      sparkArea: getEl('sparkArea'),
+      chartRange: getEl('chartRange'),
+      tempValue: getEl('tempValue'),
+      feelsValue: getEl('feelsValue'),
+      windSpeedValue: getEl('windSpeedValue'),
+      windDirValue: getEl('windDirValue'),
+      cloudValue: getEl('cloudValue'),
+      precipValue: getEl('precipValue'),
+      qnhValue: getEl('qnhValue'),
+      surfacePressValue: getEl('surfacePressValue'),
+      pressTrend: getEl('pressTrend'),
+      lapseTempValue: getEl('lapseTempValue'),
+      weatherAlert: getEl('weatherAlert'),
+      lastApiBtn: getEl('lastApiBtn'),
+      logList: getEl('logList'),
+      errorMsg: getEl('errorMsg'),
+      wakeLockBtn: getEl('wakeLockBtn'),
+      rideModeBtn: getEl('rideModeBtn'),
+      calibrateBtn: getEl('calibrateBtn'),
+      resetSessionBtn: getEl('resetSessionBtn'),
+      refreshApiBtn: getEl('refreshApiBtn'),
+      savePointBtn: getEl('savePointBtn'),
+      exportGpxBtn: getEl('exportGpxBtn'),
+      clearLogsBtn: getEl('clearLogsBtn')
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        getEl('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    let rawAlt = null, altOffset = 0, currentAlt = null, demElevation = null;
+    let maxAltitude = null, minAltitude = null, totalGain = 0, totalLoss = 0;
+    let lastStablePoint = null, lastLat = null, lastLon = null, lastQnh = null, lastApiFetch = 0;
+    let altHistory = [], trackPoints = [], wakeLock = null;
+    const MAX_SPARK = 40;
+
+    let savedLogs = [];
+    try { savedLogs = JSON.parse(localStorage.getItem('altimetre_logs') || '[]'); } catch (e
