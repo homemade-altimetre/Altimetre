@@ -3,22 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f14" />
+  <meta name="theme-color" content="#0a1210" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Altimetre" />
-  <title>Hibrit Altimetre</title>
+  <title>Outdoor Altimetre</title>
   <style>
     :root {
-      --bg: #0b0f14;
-      --card: #131a22;
-      --card-border: #1e2a38;
-      --text: #f0f4f8;
-      --muted: #8a9bb0;
-      --accent: #38bdf8;
-      --good: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
+      --bg: #0a1210;
+      --bg-accent: #10201c;
+      --glass: rgba(19, 31, 28, 0.72);
+      --glass-border: rgba(52, 211, 153, 0.14);
+      --glass-border-subtle: rgba(255, 255, 255, 0.06);
+      --text: #f0fdf4;
+      --muted: #86a39a;
+      --emerald: #34d399;
+      --emerald-dim: rgba(52, 211, 153, 0.15);
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --red: #f87171;
     }
 
     * {
@@ -31,21 +34,39 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.14), transparent 48%),
+        radial-gradient(circle at 90% 90%, rgba(56, 189, 248, 0.08), transparent 45%);
       color: var(--text);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 20px) 16px;
+      padding: env(safe-area-inset-top, 14px) 16px env(safe-area-inset-bottom, 20px) 16px;
       user-select: none;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Arka Plan Topografik İzohips Deseni */
+    .topo-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
     }
 
     .container {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 460px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       flex: 1;
     }
 
@@ -53,24 +74,38 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 2px;
+      padding: 6px 2px 2px 2px;
     }
 
     .brand {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 1.2px;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--emerald-dim);
+      border: 1px solid var(--glass-border);
+      display: grid;
+      place-items: center;
     }
 
     .status-pill {
-      font-size: 0.75rem;
-      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border-subtle);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -78,108 +113,195 @@
     }
 
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--warn);
+      background: var(--amber);
+    }
+    .dot.active { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .dot.error { background: var(--red); }
+
+    /* Mini Pusula Şeridi */
+    .compass-bar {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border-subtle);
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
-    .dot.active { background: var(--good); box-shadow: 0 0 8px var(--good); }
-    .dot.error { background: var(--bad); }
+    .compass-dir {
+      color: var(--emerald);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
 
     /* Ana Rakım Kartı */
     .hero-card {
-      background: linear-gradient(180deg, #16202c 0%, #11171f 100%);
-      border: 1px solid var(--card-border);
-      border-radius: 22px;
-      padding: 28px 20px;
+      background: linear-gradient(160deg, rgba(22, 42, 36, 0.85) 0%, rgba(12, 21, 19, 0.88) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 24px 20px 18px 20px;
       text-align: center;
-      position: relative;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
     }
 
     .hero-label {
-      font-size: 0.8rem;
+      font-size: 0.72rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.8px;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
+    .altitude-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 4px;
+    }
+
     .altitude-value {
-      font-size: 4.5rem;
+      font-size: 4.8rem;
       font-weight: 800;
-      line-height: 1;
+      line-height: 0.95;
+      letter-spacing: -2px;
       font-variant-numeric: tabular-nums;
-      color: var(--text);
+      color: #ffffff;
     }
 
     .altitude-unit {
-      font-size: 1.3rem;
-      font-weight: 500;
-      color: var(--accent);
-      margin-left: 4px;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--emerald);
     }
 
-    .accuracy-badge {
+    .accuracy-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 14px;
-      padding: 6px 14px;
+      gap: 5px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      font-size: 0.85rem;
-      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
+      background: var(--emerald-dim);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: var(--emerald);
     }
 
-    /* Bilgi Kartları Grid */
+    .badge.secondary {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.25);
+      color: var(--sky);
+    }
+
+    /* Canlı İrtifa Grafiği (Sparkline) */
+    .chart-wrap {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    .sparkline {
+      width: 100%;
+      height: 54px;
+      display: block;
+    }
+
+    /* Veri Kartları Grid */
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 16px 14px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border-subtle);
+      border-radius: 18px;
+      padding: 15px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .card-label {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.9px;
       color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .card-value {
       font-size: 1.45rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .card-value small {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
     }
 
     .card-sub {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
     }
 
-    /* Koordinat ve API Bilgi Şeridi */
+    .trend-up { color: var(--emerald); }
+    .trend-down { color: var(--amber); }
+
+    /* Meta Bilgi Kartı */
     .meta-card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border-subtle);
       border-radius: 16px;
-      padding: 14px 16px;
-      font-size: 0.8rem;
+      padding: 13px 15px;
+      font-size: 0.78rem;
       color: var(--muted);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
     .meta-row {
@@ -190,24 +312,31 @@
 
     .meta-row span:last-child {
       color: var(--text);
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    /* Kontroller */
+    .error-msg {
+      color: var(--red);
+      font-size: 0.8rem;
+      text-align: center;
+      min-height: 1.1em;
+    }
+
+    /* Butonlar */
     .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
       margin-top: auto;
-      padding-top: 8px;
+      padding-top: 4px;
     }
 
     button {
       border: none;
       border-radius: 14px;
       padding: 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
       transition: transform 0.1s ease, opacity 0.2s ease;
     }
@@ -217,31 +346,46 @@
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: #06131f;
+      background: var(--emerald);
+      color: #052016;
+      box-shadow: 0 6px 18px rgba(52, 211, 153, 0.25);
     }
 
     .btn-secondary {
-      background: var(--card);
+      background: var(--glass);
       color: var(--text);
-      border: 1px solid var(--card-border);
-    }
-
-    .error-msg {
-      color: var(--bad);
-      font-size: 0.82rem;
-      text-align: center;
-      min-height: 1.2em;
+      border: 1px solid var(--glass-border-subtle);
     }
   </style>
 </head>
 <body>
+  <!-- Arka Plan Topografik İzohips Çizgileri -->
+  <svg class="topo-bg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#34d399" stroke-width="1.2">
+      <path d="M-80 220 C 120 120, 280 340, 480 210 C 640 100, 740 240, 880 180"/>
+      <path d="M-80 280 C 140 180, 300 390, 500 260 C 660 150, 750 290, 880 230"/>
+      <path d="M-80 340 C 150 240, 320 440, 520 310 C 680 200, 760 340, 880 280"/>
+      <path d="M-60 580 C 110 470, 260 660, 460 540 C 620 440, 760 600, 890 520"/>
+      <path d="M-60 640 C 130 530, 280 710, 480 590 C 640 490, 770 650, 890 570"/>
+      <path d="M-60 700 C 150 590, 300 760, 500 640 C 660 540, 780 700, 890 620"/>
+      <path d="M-100 940 C 160 820, 310 1020, 520 880 C 690 770, 770 960, 900 890"/>
+      <path d="M-100 1000 C 180 880, 330 1080, 540 940 C 710 830, 780 1020, 900 950"/>
+      <ellipse cx="640" cy="400" rx="160" ry="70" transform="rotate(-18 640 400)"/>
+      <ellipse cx="640" cy="400" rx="115" ry="48" transform="rotate(-18 640 400)"/>
+      <ellipse cx="640" cy="400" rx="70" ry="26" transform="rotate(-18 640 400)"/>
+      <ellipse cx="180" cy="800" rx="150" ry="65" transform="rotate(14 180 800)"/>
+      <ellipse cx="180" cy="800" rx="95" ry="38" transform="rotate(14 180 800)"/>
+    </g>
+  </svg>
+
   <div class="container">
     <header>
       <div class="brand">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
-        </svg>
+        <div class="brand-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+          </svg>
+        </div>
         <span>ALTİMETRE</span>
       </div>
       <div class="status-pill">
@@ -250,40 +394,72 @@
       </div>
     </header>
 
+    <div class="compass-bar">
+      <span>PUSULA / YÖN</span>
+      <span class="compass-dir" id="compassValue">--°</span>
+      <span id="compassCard">Sensör Bekleniyor</span>
+    </div>
+
     <div class="hero-card">
       <div class="hero-label">Anlık Rakım (GPS)</div>
-      <div>
+      <div class="altitude-wrap">
         <span class="altitude-value" id="altValue">--</span>
         <span class="altitude-unit">m</span>
       </div>
-      <div class="accuracy-badge" id="accBadge">
-        Doğruluk: <strong id="accValue">--</strong>
+
+      <div class="accuracy-row">
+        <div class="badge">
+          Doğruluk: <strong id="accValue">--</strong>
+        </div>
+        <div class="badge secondary">
+          Ref (DEM): <strong id="demAltValue">-- m</strong>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-header">
+          <span>Oturum İrtifa Grafiği</span>
+          <span id="chartRange">--</span>
+        </div>
+        <svg class="sparkline" id="sparkline" viewBox="0 0 360 54" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#34d399" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path id="sparkArea" fill="url(#areaGrad)" d=""/>
+          <path id="sparkLine" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d=""/>
+        </svg>
       </div>
     </div>
 
     <div class="grid">
       <div class="card">
-        <div class="card-label">Deniz Seviyesi (QNH)</div>
-        <div class="card-value"><span id="qnhValue">--</span> <small style="font-size:0.85rem;color:var(--muted)">hPa</small></div>
+        <div class="card-label">
+          <span>Deniz Sev. (QNH)</span>
+          <span id="pressTrend"></span>
+        </div>
+        <div class="card-value"><span id="qnhValue">--</span> <small>hPa</small></div>
         <div class="card-sub">Open-Meteo API</div>
       </div>
 
       <div class="card">
-        <div class="card-label">Yüzey Basıncı</div>
-        <div class="card-value"><span id="surfacePressValue">--</span> <small style="font-size:0.85rem;color:var(--muted)">hPa</small></div>
-        <div class="card-sub">Yerel tahmin</div>
+        <div class="card-label"><span>Yüzey Basıncı</span></div>
+        <div class="card-value"><span id="surfacePressValue">--</span> <small>hPa</small></div>
+        <div class="card-sub">Bulunduğun nokta</div>
       </div>
 
       <div class="card">
-        <div class="card-label">Maks. Rakım</div>
-        <div class="card-value"><span id="maxAltValue">--</span> <small style="font-size:0.85rem;color:var(--muted)">m</small></div>
-        <div class="card-sub">Bu oturumda</div>
+        <div class="card-label"><span>Maks. Rakım</span></div>
+        <div class="card-value"><span id="maxAltValue">--</span> <small>m</small></div>
+        <div class="card-sub">Oturum zirvesi</div>
       </div>
 
       <div class="card">
-        <div class="card-label">Referans Rakım</div>
-        <div class="card-value"><span id="demAltValue">--</span> <small style="font-size:0.85rem;color:var(--muted)">m</small></div>
-        <div class="card-sub">Topografik (API)</div>
+        <div class="card-label"><span>Min. Rakım</span></div>
+        <div class="card-value"><span id="minAltValue">--</span> <small>m</small></div>
+        <div class="card-sub">Oturum en düşüğü</div>
       </div>
     </div>
 
@@ -293,11 +469,11 @@
         <span id="coordsValue">-- , --</span>
       </div>
       <div class="meta-row">
-        <span>Hız</span>
+        <span>Anlık Hız</span>
         <span id="speedValue">0 km/s</span>
       </div>
       <div class="meta-row">
-        <span>Son API Güncellemesi</span>
+        <span>Son Basınç Güncellemesi</span>
         <span id="lastApiValue">--:--</span>
       </div>
     </div>
@@ -306,7 +482,7 @@
 
     <div class="actions">
       <button class="btn-primary" id="refreshApiBtn">Basıncı Güncelle</button>
-      <button class="btn-secondary" id="resetMaxBtn">Maks. Sıfırla</button>
+      <button class="btn-secondary" id="resetMaxBtn">Oturumu Sıfırla</button>
     </div>
   </div>
 
@@ -316,26 +492,66 @@
       statusText: document.getElementById('statusText'),
       altValue: document.getElementById('altValue'),
       accValue: document.getElementById('accValue'),
+      demAltValue: document.getElementById('demAltValue'),
       qnhValue: document.getElementById('qnhValue'),
       surfacePressValue: document.getElementById('surfacePressValue'),
+      pressTrend: document.getElementById('pressTrend'),
       maxAltValue: document.getElementById('maxAltValue'),
-      demAltValue: document.getElementById('demAltValue'),
+      minAltValue: document.getElementById('minAltValue'),
       coordsValue: document.getElementById('coordsValue'),
       speedValue: document.getElementById('speedValue'),
       lastApiValue: document.getElementById('lastApiValue'),
       errorMsg: document.getElementById('errorMsg'),
       refreshApiBtn: document.getElementById('refreshApiBtn'),
-      resetMaxBtn: document.getElementById('resetMaxBtn')
+      resetMaxBtn: document.getElementById('resetMaxBtn'),
+      sparkLine: document.getElementById('sparkLine'),
+      sparkArea: document.getElementById('sparkArea'),
+      chartRange: document.getElementById('chartRange'),
+      compassValue: document.getElementById('compassValue'),
+      compassCard: document.getElementById('compassCard')
     };
 
     let maxAltitude = null;
+    let minAltitude = null;
     let lastLat = null;
     let lastLon = null;
     let lastApiFetch = 0;
+    let lastQnh = null;
+    let altHistory = [];
+    const MAX_POINTS = 40;
 
     function setStatus(state, text) {
       els.statusDot.className = 'dot ' + state;
       els.statusText.textContent = text;
+    }
+
+    function updateSparkline() {
+      if (altHistory.length < 2) {
+        els.sparkLine.setAttribute('d', '');
+        els.sparkArea.setAttribute('d', '');
+        els.chartRange.textContent = 'Veri toplanıyor...';
+        return;
+      }
+
+      const minVal = Math.min(...altHistory);
+      const maxVal = Math.max(...altHistory);
+      const range = Math.max(maxVal - minVal, 5);
+      const w = 360;
+      const h = 48;
+      const padY = 3;
+
+      const points = altHistory.map((val, i) => {
+        const x = (i / (altHistory.length - 1)) * w;
+        const y = h - ((val - minVal) / range) * (h - padY * 2) - padY;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+
+      const lineD = `M ${points.join(' L ')}`;
+      const areaD = `${lineD} L ${w},${h + 6} L 0,${h + 6} Z`;
+
+      els.sparkLine.setAttribute('d', lineD);
+      els.sparkArea.setAttribute('d', areaD);
+      els.chartRange.textContent = `${minVal}–${maxVal} m`;
     }
 
     async function fetchOpenMeteo(lat, lon) {
@@ -346,11 +562,25 @@
         const data = await res.json();
 
         if (data.current) {
-          els.qnhValue.textContent = Math.round(data.current.pressure_msl * 10) / 10;
+          const newQnh = Math.round(data.current.pressure_msl * 10) / 10;
+          if (lastQnh !== null) {
+            if (newQnh > lastQnh) {
+              els.pressTrend.textContent = '▲';
+              els.pressTrend.className = 'trend-up';
+            } else if (newQnh < lastQnh) {
+              els.pressTrend.textContent = '▼';
+              els.pressTrend.className = 'trend-down';
+            } else {
+              els.pressTrend.textContent = '—';
+              els.pressTrend.className = '';
+            }
+          }
+          lastQnh = newQnh;
+          els.qnhValue.textContent = newQnh;
           els.surfacePressValue.textContent = Math.round(data.current.surface_pressure * 10) / 10;
         }
         if (typeof data.elevation === 'number') {
-          els.demAltValue.textContent = Math.round(data.elevation);
+          els.demAltValue.textContent = `${Math.round(data.elevation)} m`;
         }
 
         const now = new Date();
@@ -363,7 +593,7 @@
     }
 
     function handlePosition(pos) {
-      const { latitude, longitude, altitude, altitudeAccuracy, accuracy, speed } = pos.coords;
+      const { latitude, longitude, altitude, altitudeAccuracy, accuracy, speed, heading } = pos.coords;
       lastLat = latitude;
       lastLon = longitude;
 
@@ -371,7 +601,6 @@
       els.errorMsg.textContent = '';
       els.coordsValue.textContent = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
 
-      // Rakım
       if (altitude !== null && !isNaN(altitude)) {
         const roundedAlt = Math.round(altitude);
         els.altValue.textContent = roundedAlt;
@@ -380,30 +609,48 @@
           maxAltitude = roundedAlt;
           els.maxAltValue.textContent = maxAltitude;
         }
+        if (minAltitude === null || roundedAlt < minAltitude) {
+          minAltitude = roundedAlt;
+          els.minAltValue.textContent = minAltitude;
+        }
+
+        altHistory.push(roundedAlt);
+        if (altHistory.length > MAX_POINTS) altHistory.shift();
+        updateSparkline();
       } else {
         els.altValue.textContent = '--';
       }
 
-      // Doğruluk payı (varsa dikey doğruluk, yoksa genel GPS doğruluğu)
       if (altitudeAccuracy !== null && !isNaN(altitudeAccuracy)) {
-        els.accValue.textContent = `±${Math.round(altitudeAccuracy)} m (Dikey)`;
+        els.accValue.textContent = `±${Math.round(altitudeAccuracy)} m`;
       } else if (accuracy !== null && !isNaN(accuracy)) {
-        els.accValue.textContent = `±${Math.round(accuracy)} m (Yatay)`;
+        els.accValue.textContent = `±${Math.round(accuracy)} m`;
       } else {
         els.accValue.textContent = '--';
       }
 
-      // Hız (m/s -> km/s)
       if (speed !== null && speed >= 0) {
         els.speedValue.textContent = `${Math.round(speed * 3.6)} km/s`;
       } else {
         els.speedValue.textContent = '0 km/s';
       }
 
-      // Open-Meteo'yu ilk açılışta ve her 5 dakikada bir güncelle
+      // Hareket halindeyken GPS yönünü (heading) kullan
+      if (heading !== null && !isNaN(heading)) {
+        updateCompass(heading);
+      }
+
       if (Date.now() - lastApiFetch > 5 * 60 * 1000) {
         fetchOpenMeteo(latitude, longitude);
       }
+    }
+
+    function updateCompass(deg) {
+      const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
+      const d = Math.round(deg) % 360;
+      const idx = Math.round(d / 45) % 8;
+      els.compassValue.textContent = `${d}°`;
+      els.compassCard.textContent = dirs[idx];
     }
 
     function handleError(err) {
@@ -436,6 +683,16 @@
         maximumAge: 2000,
         timeout: 15000
       });
+
+      // Android cihazlarda pusula sensörü
+      if (window.DeviceOrientationEvent) {
+        window.addEventListener('deviceorientation', (e) => {
+          if (e.alpha !== null && e.absolute) {
+            const heading = (360 - e.alpha) % 360;
+            updateCompass(heading);
+          }
+        });
+      }
     }
 
     els.refreshApiBtn.addEventListener('click', () => {
@@ -448,7 +705,11 @@
 
     els.resetMaxBtn.addEventListener('click', () => {
       maxAltitude = null;
+      minAltitude = null;
+      altHistory = [];
       els.maxAltValue.textContent = '--';
+      els.minAltValue.textContent = '--';
+      updateSparkline();
     });
 
     startTracking();
