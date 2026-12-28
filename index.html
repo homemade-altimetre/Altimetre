@@ -318,4 +318,248 @@
     const MAX_SPARK = 40;
 
     let savedLogs = [];
-    try { savedLogs = JSON.parse(localStorage.getItem('altimetre_logs') || '[]'); } catch (e
+    try { savedLogs = JSON.parse(localStorage.getItem('altimetre_logs') || '[]'); } catch (e) { savedLogs = []; }
+
+    function setStatus(state, text) {
+      els.statusDot.className = 'dot ' + state;
+      els.statusText.textContent = text;
+    }
+
+    function degToCompass(deg) {
+      const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
+      const d = Math.round(deg) % 360;
+      return dirs[Math.round(d / 45) % 8] + ' (' + d + '°)';
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000, toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function updateSparkline() {
+      if (altHistory.length < 2) {
+        els.sparkLine.setAttribute('d', '');
+        els.sparkArea.setAttribute('d', '');
+        els.chartRange.textContent = 'Veri toplanıyor...';
+        return;
+      }
+      const minVal = Math.min.apply(null, altHistory);
+      const maxVal = Math.max.apply(null, altHistory);
+      const range = Math.max(maxVal - minVal, 5);
+      const w = 360, h = 44, padY = 3;
+      const points = altHistory.map((val, i) => ((i / (altHistory.length - 1)) * w).toFixed(1) + ',' + (h - ((val - minVal) / range) * (h - padY * 2) - padY).toFixed(1));
+      const lineD = 'M ' + points.join(' L ');
+      els.sparkLine.setAttribute('d', lineD);
+      els.sparkArea.setAttribute('d', lineD + ' L ' + w + ',' + (h + 6) + ' L 0,' + (h + 6) + ' Z');
+      els.chartRange.textContent = minVal + '–' + maxVal + ' m';
+    }
+
+    function renderLogs() {
+      if (!savedLogs.length) {
+        els.logList.innerHTML = '<div class="empty-state">Henüz kaydedilmiş bir geçit veya nokta yok.</div>';
+        return;
+      }
+      els.logList.innerHTML = savedLogs.map((log, i) =>
+        '<div class="log-item"><div class="log-main"><div class="log-title">' + log.alt + ' m' + (log.qnh ? ' • ' + log.qnh + ' hPa' : '') + '</div><div class="log-meta">' + log.time + ' • ' + log.lat + ', ' + log.lon + '</div></div><button class="log-del" onclick="deleteLog(' + i + ')">Sil</button></div>'
+      ).join('');
+    }
+
+    window.deleteLog = (idx) => {
+      savedLogs.splice(idx, 1);
+      localStorage.setItem('altimetre_logs', JSON.stringify(savedLogs));
+      renderLogs();
+    };
+
+    async function fetchOpenMeteo(lat, lon) {
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(5) + '&longitude=' + lon.toFixed(5) + '&current=temperature_2m,apparent_temperature,precipitation,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('API yanıt vermedi');
+        const data = await res.json();
+        if (data.current) {
+          const c = data.current;
+          const newQnh = Math.round(c.pressure_msl * 10) / 10;
+          if (lastQnh !== null) {
+            const diff = newQnh - lastQnh;
+            els.pressTrend.textContent = diff > 0.2 ? '▲' : (diff < -0.2 ? '▼' : '—');
+            els.pressTrend.className = diff > 0.2 ? 'trend-up' : (diff < -0.2 ? 'trend-down' : '');
+            els.weatherAlert.classList.toggle('show', diff <= -1.0);
+            if (diff <= -1.0) els.weatherAlert.textContent = 'Basınç düşüşte: Hava değişebilir veya rüzgar artabilir.';
+          }
+          lastQnh = newQnh;
+          els.qnhValue.textContent = newQnh;
+          els.surfacePressValue.textContent = Math.round(c.surface_pressure * 10) / 10;
+          els.tempValue.textContent = c.temperature_2m.toFixed(1);
+          els.feelsValue.textContent = c.apparent_temperature.toFixed(1);
+          els.windSpeedValue.textContent = Math.round(c.wind_speed_10m);
+          els.windDirValue.textContent = degToCompass(c.wind_direction_10m);
+          els.cloudValue.textContent = c.cloud_cover;
+          els.precipValue.textContent = c.precipitation;
+          els.lapseTempValue.textContent = (c.temperature_2m - 3.25).toFixed(1);
+        }
+        if (typeof data.elevation === 'number') {
+          demElevation = Math.round(data.elevation);
+          els.demAltValue.textContent = demElevation + ' m';
+        }
+        const now = new Date();
+        els.lastApiBtn.textContent = 'Son: ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        lastApiFetch = Date.now();
+        els.errorMsg.textContent = '';
+      } catch (err) {
+        els.errorMsg.textContent = 'Hava/basınç verisi alınamadı.';
+      }
+    }
+
+    function handlePosition(pos) {
+      const c = pos.coords;
+      lastLat = c.latitude;
+      lastLon = c.longitude;
+      setStatus('active', 'GPS Aktif');
+      els.errorMsg.textContent = '';
+      els.coordsShort.textContent = c.latitude.toFixed(4) + ', ' + c.longitude.toFixed(4);
+
+      if (c.altitude !== null && !isNaN(c.altitude)) {
+        rawAlt = c.altitude;
+        const adjAlt = Math.round(c.altitude + altOffset);
+        currentAlt = adjAlt;
+        els.altValue.textContent = adjAlt;
+        if (maxAltitude === null || adjAlt > maxAltitude) { maxAltitude = adjAlt; els.maxAltValue.textContent = maxAltitude; }
+        if (minAltitude === null || adjAlt < minAltitude) { minAltitude = adjAlt; els.minAltValue.textContent = minAltitude; }
+
+        if (lastStablePoint) {
+          const dist = haversineMeters(lastStablePoint.lat, lastStablePoint.lon, c.latitude, c.longitude);
+          const dAlt = adjAlt - lastStablePoint.alt;
+          if (Math.abs(dAlt) >= 2) {
+            if (dAlt > 0) totalGain += dAlt; else totalLoss += Math.abs(dAlt);
+            els.gainValue.textContent = Math.round(totalGain);
+            els.lossValue.textContent = Math.round(totalLoss);
+          }
+          if (dist >= 15) {
+            const grade = Math.max(-35, Math.min(35, (dAlt / dist) * 100));
+            els.gradeValue.textContent = grade.toFixed(1);
+            els.rideGradeVal.textContent = Math.round(grade) + '%';
+            lastStablePoint = { lat: c.latitude, lon: c.longitude, alt: adjAlt };
+          }
+        } else {
+          lastStablePoint = { lat: c.latitude, lon: c.longitude, alt: adjAlt };
+        }
+
+        altHistory.push(adjAlt);
+        if (altHistory.length > MAX_SPARK) altHistory.shift();
+        updateSparkline();
+        trackPoints.push({ lat: c.latitude, lon: c.longitude, ele: adjAlt, time: new Date().toISOString() });
+      }
+
+      if (c.altitudeAccuracy !== null && !isNaN(c.altitudeAccuracy)) els.accValue.textContent = '±' + Math.round(c.altitudeAccuracy) + ' m';
+      else if (c.accuracy !== null && !isNaN(c.accuracy)) els.accValue.textContent = '±' + Math.round(c.accuracy) + ' m';
+
+      const kmh = (c.speed !== null && c.speed >= 0) ? Math.round(c.speed * 3.6) : 0;
+      els.speedValue.textContent = kmh;
+      els.rideSpeedVal.textContent = kmh;
+
+      if (c.heading !== null && !isNaN(c.heading)) {
+        const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
+        const d = Math.round(c.heading) % 360;
+        els.compassValue.textContent = d + '°';
+        els.compassCard.textContent = dirs[Math.round(d / 45) % 8];
+      }
+
+      if (Date.now() - lastApiFetch > 5 * 60 * 1000) fetchOpenMeteo(c.latitude, c.longitude);
+    }
+
+    function handleError(err) {
+      setStatus('error', 'Konum Hatası');
+      els.errorMsg.textContent = err.code === 1 ? 'Konum izni reddedildi.' : (err.code === 2 ? 'GPS sinyali alınamıyor.' : 'Konum zaman aşımı.');
+    }
+
+    els.wakeLockBtn.addEventListener('click', async () => {
+      if (!('wakeLock' in navigator)) { els.errorMsg.textContent = 'Bu tarayıcı desteklemiyor.'; return; }
+      if (wakeLock) {
+        await wakeLock.release(); wakeLock = null;
+        els.wakeLockBtn.classList.remove('on'); els.wakeLockBtn.textContent = 'Ekranı Açık Tut: Kapalı';
+      } else {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          els.wakeLockBtn.classList.add('on'); els.wakeLockBtn.textContent = 'Ekranı Açık Tut: Açık';
+        } catch (e) { els.errorMsg.textContent = 'Ekran kilidi aktif edilemedi.'; }
+      }
+    });
+
+    els.rideModeBtn.addEventListener('click', () => {
+      const isOn = document.body.classList.toggle('ride-mode');
+      els.rideModeBtn.classList.toggle('on', isOn);
+      els.rideModeBtn.textContent = isOn ? 'Sürüş Modu: Açık' : 'Sürüş Modu: Kapalı';
+    });
+
+    els.calibrateBtn.addEventListener('click', () => {
+      if (rawAlt === null || demElevation === null) { els.errorMsg.textContent = 'Önce GPS ve DEM verisi bekleniyor.'; return; }
+      altOffset = demElevation - rawAlt;
+      els.offsetVal.textContent = (altOffset > 0 ? '+' : '') + Math.round(altOffset) + ' m';
+      els.offsetBadge.style.display = 'inline-flex';
+      els.altSourceLabel.textContent = 'Kalibreli Rakım (GPS + DEM)';
+      currentAlt = Math.round(rawAlt + altOffset);
+      els.altValue.textContent = currentAlt;
+      els.errorMsg.textContent = '';
+    });
+
+    els.resetSessionBtn.addEventListener('click', () => {
+      maxAltitude = null; minAltitude = null; totalGain = 0; totalLoss = 0;
+      altHistory = []; trackPoints = []; lastStablePoint = null;
+      els.maxAltValue.textContent = '--'; els.minAltValue.textContent = '--';
+      els.gainValue.textContent = '0'; els.lossValue.textContent = '0';
+      els.gradeValue.textContent = '0.0'; els.rideGradeVal.textContent = '0%';
+      updateSparkline();
+    });
+
+    els.refreshApiBtn.addEventListener('click', () => {
+      if (lastLat !== null && lastLon !== null) fetchOpenMeteo(lastLat, lastLon);
+      else els.errorMsg.textContent = 'Önce GPS konumu bekleniyor.';
+    });
+
+    els.savePointBtn.addEventListener('click', () => {
+      if (currentAlt === null || lastLat === null) { els.errorMsg.textContent = 'Önce GPS verisi alınmalı.'; return; }
+      savedLogs.unshift({
+        alt: currentAlt, qnh: lastQnh, lat: lastLat.toFixed(5), lon: lastLon.toFixed(5),
+        time: new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+      });
+      localStorage.setItem('altimetre_logs', JSON.stringify(savedLogs));
+      renderLogs(); els.errorMsg.textContent = '';
+    });
+
+    els.clearLogsBtn.addEventListener('click', () => {
+      savedLogs = []; localStorage.removeItem('altimetre_logs'); renderLogs();
+    });
+
+    els.exportGpxBtn.addEventListener('click', () => {
+      if (trackPoints.length < 2) { els.errorMsg.textContent = 'GPX için en az 2 konum noktası gerekli.'; return; }
+      const trkpts = trackPoints.map(p => '      <trkpt lat="' + p.lat + '" lon="' + p.lon + '"><ele>' + p.ele + '</ele><time>' + p.time + '</time></trkpt>').join('\n');
+      const gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Outdoor Altimetre"><trk><name>Rota</name><trkseg>\n' + trkpts + '\n</trkseg></trk></gpx>';
+      const blob = new Blob([gpx], { type: 'application/gpx+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'altimetre-rota.gpx'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    renderLogs();
+    if ('geolocation' in navigator) {
+      setStatus('', 'Aranıyor...');
+      navigator.geolocation.getCurrentPosition(handlePosition, function(){}, { enableHighAccuracy: false, timeout: 8000 });
+      navigator.geolocation.watchPosition(handlePosition, handleError, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
+      if (window.DeviceOrientationEvent) {
+        window.addEventListener('deviceorientation', function (e) {
+          if (e.alpha !== null && e.absolute) {
+            const heading = (360 - e.alpha) % 360;
+            const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
+            const d = Math.round(heading) % 360;
+            els.compassValue.textContent = d + '°';
+            els.compassCard.textContent = dirs[Math.round(d / 45) % 8];
+          }
+        });
+      }
+    } else {
+      setStatus('error', 'Desteklenmiyor');
+    }
+  </script>
+</body>
+</html>
