@@ -11,6 +11,8 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="1798469232995.jpg" />
   <link rel="apple-touch-icon" href="1798469232995.jpg" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --bg: #0a1210;
@@ -102,19 +104,39 @@
     .card-value small { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
     .card-sub { font-size: 0.68rem; color: var(--muted); }
 
+    .wind-row { display: flex; align-items: center; justify-content: space-between; }
+    .wind-compass {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1.5px solid rgba(52, 211, 153, 0.35);
+      background: rgba(10, 18, 16, 0.6);
+      display: grid; place-items: center; position: relative;
+    }
+    .wind-arrow { transition: transform 0.35s ease; }
+
     .trend-up { color: var(--emerald); }
     .trend-down { color: var(--amber); }
 
-    .weather-alert { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: 0.78rem; display: none; }
-    .weather-alert.show { display: block; }
+    .alert-box {
+      border-radius: 12px; padding: 10px 12px; font-size: 0.76rem; font-weight: 600;
+      display: none; line-height: 1.35;
+    }
+    .alert-box.show { display: block; }
+    .alert-ice { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; }
+    .alert-press { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
 
-    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+    #map {
+      width: 100%; height: 210px; border-radius: 16px;
+      border: 1px solid var(--glass-border-subtle);
+      background: #0d1614; z-index: 1;
+    }
+
+    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; }
     .log-item { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 13px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
     .log-main { display: flex; flex-direction: column; gap: 2px; }
     .log-title { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
     .log-meta { font-size: 0.69rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     .log-del { background: rgba(248, 113, 113, 0.12); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.25); border-radius: 8px; padding: 6px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
-    .empty-state { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 24px 12px; background: var(--glass); border-radius: 14px; border: 1px dashed var(--glass-border-subtle); }
+    .empty-state { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 18px 12px; background: var(--glass); border-radius: 14px; border: 1px dashed var(--glass-border-subtle); }
 
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     button.action-btn { border: none; border-radius: 13px; padding: 13px 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
@@ -131,6 +153,177 @@
       <path d="M-80 220 C 120 120, 280 340, 480 210 C 640 100, 740 240, 880 180"/>
       <path d="M-80 280 C 140 180, 300 390, 500 260 C 660 150, 750 290, 880 230"/>
       <path d="M-60 580 C 110 470, 260 660, 460 540 C 620 440, 760 600, 890 520"/>
+      <ellipse cx="640" cy="400" rx="160" ry="70" transform="rotate(-18 640 400)"/>
+      <ellipse cx="180" cy="800" rx="150" ry="65" transform="rotate(14 180 800)"/>
+    </g>
+  </svg>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+          </svg>
+        </div>
+        <span>ALTİMETRE</span>
+      </div>
+      <div class="status-pill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Başlatılıyor</span>
+      </div>
+    </header>
+
+    <div class="tabs hide-in-ride">
+      <button class="tab-btn active" data-tab="cockpit">Kokpit</button>
+      <button class="tab-btn" data-tab="weather">Hava & Basınç</button>
+      <button class="tab-btn" data-tab="logs">Kayıt & Harita</button>
+    </div>
+
+    <div class="quick-toggles">
+      <button class="toggle-btn" id="wakeLockBtn">Ekranı Açık Tut: Kapalı</button>
+      <button class="toggle-btn" id="rideModeBtn">Sürüş Modu: Kapalı</button>
+    </div>
+
+    <!-- KOKPİT -->
+    <section class="tab-panel active" id="tab-cockpit">
+      <div class="alert-box alert-ice" id="iceAlertCockpit"></div>
+
+      <div class="compass-bar hide-in-ride">
+        <span>PUSULA / YÖN</span>
+        <span class="compass-dir" id="compassValue">--°</span>
+        <span id="compassCard">--</span>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-label" id="altSourceLabel">Anlık Rakım (GPS)</div>
+        <div class="altitude-wrap">
+          <span class="altitude-value" id="altValue">--</span>
+          <span class="altitude-unit">m</span>
+        </div>
+
+        <div class="ride-speed-box">
+          <div><div class="ride-stat-val" id="rideSpeedVal">0</div><div class="ride-stat-lbl">km/s</div></div>
+          <div><div class="ride-stat-val" id="rideGradeVal">0%</div><div class="ride-stat-lbl">Eğim</div></div>
+        </div>
+
+        <div class="accuracy-row hide-in-ride">
+          <div class="badge">Doğruluk: <strong id="accValue">--</strong></div>
+          <div class="badge secondary">Ref (DEM): <strong id="demAltValue">-- m</strong></div>
+          <div class="badge cal" id="offsetBadge" style="display:none;">Ofset: <strong id="offsetVal">0 m</strong></div>
+        </div>
+
+        <div class="chart-wrap hide-in-ride">
+          <div class="chart-header">
+            <span>Oturum İrtifa Grafiği</span>
+            <span id="chartRange">Veri toplanıyor...</span>
+          </div>
+          <svg class="sparkline" viewBox="0 0 360 48" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#34d399" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path id="sparkArea" fill="url(#areaGrad)" d=""/>
+            <path id="sparkLine" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d=""/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="grid hide-in-ride">
+        <div class="card"><div class="card-label"><span>Anlık Hız</span></div><div class="card-value"><span id="speedValue">0</span> <small>km/s</small></div><div class="card-sub" id="coordsShort">Konum bekleniyor</div></div>
+        <div class="card"><div class="card-label"><span>Anlık Eğim</span></div><div class="card-value"><span id="gradeValue">0.0</span> <small>%</small></div><div class="card-sub">Hareket halinde hesaplanır</div></div>
+        <div class="card"><div class="card-label"><span>Toplam Tırmanış</span></div><div class="card-value trend-up">+<span id="gainValue">0</span> <small>m</small></div><div class="card-sub">Maks: <span id="maxAltValue">--</span> m</div></div>
+        <div class="card"><div class="card-label"><span>Toplam İniş</span></div><div class="card-value trend-down">-<span id="lossValue">0</span> <small>m</small></div><div class="card-sub">Min: <span id="minAltValue">--</span> m</div></div>
+      </div>
+
+      <div class="actions hide-in-ride">
+        <button class="action-btn btn-amber" id="calibrateBtn">Referansa Kalibre Et</button>
+        <button class="action-btn btn-secondary" id="resetSessionBtn">Oturumu Sıfırla</button>
+      </div>
+    </section>
+
+    <!-- HAVA & BASINÇ -->
+    <section class="tab-panel" id="tab-weather">
+      <div class="alert-box alert-ice" id="iceAlertWeather"></div>
+      <div class="alert-box alert-press" id="weatherAlert"></div>
+
+      <div class="grid">
+        <div class="card"><div class="card-label"><span>Sıcaklık</span></div><div class="card-value"><span id="tempValue">--</span> <small>°C</small></div><div class="card-sub">Bulunduğun nokta</div></div>
+        <div class="card"><div class="card-label"><span>Hissedilen (Durağan)</span></div><div class="card-value"><span id="feelsValue">--</span> <small>°C</small></div><div class="card-sub">Meteorolojik</div></div>
+
+        <div class="card card-full">
+          <div class="card-label"><span>Sürüşte Hissedilen (Dinamik Wind Chill)</span></div>
+          <div class="card-value"><span id="rideChillValue">--</span> <small>°C</small></div>
+          <div class="card-sub" id="rideChillSub">Mevcut hızına göre hesaplanır (hız &gt; 5 km/s)</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label"><span>Rüzgar</span></div>
+          <div class="wind-row">
+            <div>
+              <div class="card-value"><span id="windSpeedValue">--</span> <small>km/s</small></div>
+              <div class="card-sub" id="windDirValue">--</div>
+            </div>
+            <div class="wind-compass">
+              <svg id="windArrow" class="wind-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="6 11 12 5 18 11"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="card"><div class="card-label"><span>Bulut / Yağış</span></div><div class="card-value"><span id="cloudValue">--</span> <small>%</small></div><div class="card-sub">Yağış: <span id="precipValue">--</span> mm</div></div>
+        <div class="card"><div class="card-label"><span>Deniz Sev. (QNH)</span><span id="pressTrend"></span></div><div class="card-value"><span id="qnhValue">--</span> <small>hPa</small></div><div class="card-sub">Open-Meteo API</div></div>
+        <div class="card"><div class="card-label"><span>Yüzey Basıncı</span></div><div class="card-value"><span id="surfacePressValue">--</span> <small>hPa</small></div><div class="card-sub">Yerel basınç</div></div>
+
+        <div class="card card-full">
+          <div class="card-label"><span>Gün Batımı / Gün Doğumu</span></div>
+          <div class="card-value" style="font-size:1.12rem;" id="sunCountdown">--</div>
+          <div class="card-sub" id="sunTimesSub">Gün doğumu: --:-- • Gün batımı: --:--</div>
+        </div>
+
+        <div class="card card-full"><div class="card-label"><span>+500 m Yukarıda Tahmini Sıcaklık</span></div><div class="card-value"><span id="lapseTempValue">--</span> <small>°C</small></div><div class="card-sub">Standart düşüş: her 100 m'de -0.65°C</div></div>
+      </div>
+
+      <div class="actions">
+        <button class="action-btn btn-primary" id="refreshApiBtn">Hava & Basıncı Güncelle</button>
+        <button class="action-btn btn-secondary" id="lastApiBtn" disabled>Son: --:--</button>
+      </div>
+    </section>
+
+    <!-- KAYIT & HARİTA -->
+    <section class="tab-panel" id="tab-logs">
+      <div id="map"></div>
+      <div class="actions">
+        <button class="action-btn btn-primary" id="savePointBtn">+ Noktayı Kaydet</button>
+        <button class="action-btn btn-secondary" id="exportGpxBtn">Rota İndir (.GPX)</button>
+      </div>
+      <div class="log-list" id="logList"><div class="empty-state">Henüz kaydedilmiş bir geçit veya nokta yok.</div></div>
+      <button class="action-btn btn-danger" id="clearLogsBtn" style="width:100%;">Tüm Kayıtları Temizle</button>
+    </section>
+
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    }
+
+    window.addEventListener('error', function (e) {
+      var errEl = document.getElementById('errorMsg');
+      if (errEl) errEl.textContent = 'Hata: ' + e.message;
+    });
+
+    const getEl = (id) => document.getElementById(id);
+    const els = {
+      statusDot: getEl('statusDot'), statusText: getEl('statusText'),
+      altValue: getEl('altValue'), altSourceLabel: getEl('altSourceLabel'),
+      accValue: getEl('accValue'), demAltValue: getEl('demAltValue'),
+      offsetBadge: getEl( <path d="M-60 580 C 110 470, 260 660, 460 540 C 620 440, 760 600, 890 520"/>
       <ellipse cx="640" cy="400" rx="160" ry="70" transform="rotate(-18 640 400)"/>
       <ellipse cx="180" cy="800" rx="150" ry="65" transform="rotate(14 180 800)"/>
     </g>
