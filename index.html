@@ -284,6 +284,116 @@
     .modal-stat { background: rgba(10, 18, 16, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 10px 12px; }
     .modal-stat-lbl { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
     .modal-stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    /* Yatay Ekran (Landscape / Motosiklet Gidon Modu) */
+    @media (orientation: landscape) and (max-height: 600px) {
+      body {
+        padding: 6px max(12px, env(safe-area-inset-right, 12px)) 8px max(12px, env(safe-area-inset-left, 12px));
+      }
+      .container {
+        max-width: 980px;
+        gap: 7px;
+      }
+      header {
+        padding: 2px 2px;
+      }
+      .brand-icon { width: 24px; height: 24px; }
+      .brand { font-size: 0.84rem; }
+      .tab-btn { padding: 6px 8px; font-size: 0.74rem; }
+      .toggle-btn { padding: 6px 10px; font-size: 0.72rem; }
+      .rec-bar { padding: 6px 10px; border-radius: 12px; }
+      .rec-timer { font-size: 1.05rem; }
+      .rec-btn { padding: 7px 11px; font-size: 0.74rem; }
+
+      /* Normal Kokpit: Sol Hero + Sağ Kartlar */
+      #tab-cockpit.active {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 8px;
+        align-items: start;
+      }
+      #tab-cockpit .alert-box,
+      #tab-cockpit .compass-bar,
+      #tab-cockpit .actions {
+        grid-column: 1 / -1;
+      }
+      #tab-cockpit .hero-card {
+        padding: 12px 14px 10px 14px;
+      }
+      #tab-cockpit .altitude-value {
+        font-size: 3.4rem;
+      }
+      #tab-cockpit .chart-wrap {
+        margin-top: 8px;
+        padding-top: 6px;
+      }
+      #tab-cockpit .sparkline {
+        height: 40px;
+      }
+      #tab-cockpit .grid {
+        gap: 7px;
+      }
+      #tab-cockpit .card {
+        padding: 10px 12px;
+      }
+
+      /* Sürüş Modu + Yatay: Geniş Motosiklet Gösterge Paneli */
+      body.ride-mode #tab-cockpit.active {
+        display: flex;
+        flex-direction: column;
+      }
+      body.ride-mode .hero-card {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 24px;
+        text-align: left;
+      }
+      body.ride-mode .hero-label {
+        grid-column: 1;
+        margin-bottom: 0;
+      }
+      body.ride-mode .altitude-wrap {
+        grid-column: 1;
+        justify-content: flex-start;
+      }
+      body.ride-mode .altitude-value {
+        font-size: 4.6rem;
+      }
+      body.ride-mode .ride-speed-box {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        margin-top: 0;
+        padding-top: 0;
+        padding-left: 20px;
+        border-top: none;
+        border-left: 1px solid rgba(52, 211, 153, 0.25);
+        align-items: center;
+      }
+      body.ride-mode .ride-stat-val {
+        font-size: 2.8rem;
+      }
+      body.ride-mode .ride-extra-box {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+        padding-top: 10px;
+      }
+
+      /* Hava Sekmesi: 3 Sütunlu Yatay Izgara */
+      #tab-weather .grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+      }
+      #tab-weather .card { padding: 10px 12px; }
+      #tab-weather .card-full { grid-column: span 2; }
+
+      /* Rota ve Kayıt Haritaları */
+      #map, #routeMap { height: 220px; }
+      .log-list { max-height: 260px; }
+      .modal-card { max-width: 560px; padding: 14px 18px; gap: 10px; }
+      .modal-stats { grid-template-columns: repeat(3, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -692,7 +802,7 @@
 
     function updateLiveTrackLayer() {
       if (!map || typeof L === 'undefined') return;
-      if (previewTrackLayer) return; // Geçmiş iz önizlenirken canlı izi gizle
+      if (previewTrackLayer) return;
       if (trackPoints.length < 2) {
         if (liveTrackLayer) { map.removeLayer(liveTrackLayer); liveTrackLayer = null; }
         return;
@@ -731,6 +841,13 @@
         els.errorMsg.textContent = '';
       });
     }
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        if (map) map.invalidateSize();
+        if (routeMap) routeMap.invalidateSize();
+      }, 250);
+    });
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -790,7 +907,6 @@
       els.errorMsg.textContent = '';
     });
 
-    // Oturum & Kayıt Durumu (idle | recording | paused)
     let recState = 'idle';
     let elapsedMs = 0, recStartTs = null, timerInterval = null;
 
@@ -856,7 +972,6 @@
       try {
         localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory));
       } catch (e) {
-        // Hafıza doluysa en eski kaydı silip tekrar dene
         if (rideHistory.length > 1) {
           rideHistory.pop();
           try { localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory)); } catch (err) {}
@@ -897,9 +1012,7 @@
       }
       els.errorMsg.textContent = '';
       if (typeof L === 'undefined') return;
-      if (!map) {
-        initMap(r.track[0].lat, r.track[0].lon);
-      }
+      if (!map) initMap(r.track[0].lat, r.track[0].lon);
       if (liveTrackLayer) { map.removeLayer(liveTrackLayer); liveTrackLayer = null; }
       if (previewTrackLayer) { map.removeLayer(previewTrackLayer); previewTrackLayer = null; }
       const latLngs = r.track.map(p => [p.lat, p.lon]);
@@ -915,16 +1028,8 @@
       updateLiveTrackLayer();
     });
 
-    window.downloadRideCard = (idx) => {
-      const r = rideHistory[idx];
-      if (r) downloadSummaryCard(r);
-    };
-
-    window.exportRideGpx = (idx) => {
-      const r = rideHistory[idx];
-      if (r) exportGpx(r.track, 'altimetre-surus-' + (r.id || 'kayit') + '.gpx');
-    };
-
+    window.downloadRideCard = (idx) => { const r = rideHistory[idx]; if (r) downloadSummaryCard(r); };
+    window.exportRideGpx = (idx) => { const r = rideHistory[idx]; if (r) exportGpx(r.track, 'altimetre-surus-' + (r.id || 'kayit') + '.gpx'); };
     window.deleteRide = (idx) => {
       rideHistory.splice(idx, 1);
       localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory));
@@ -992,9 +1097,7 @@
         updateLiveTrackLayer();
       }
       if (timerInterval) clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        els.recTimer.textContent = formatDuration(getCurrentElapsedMs());
-      }, 1000);
+      timerInterval = setInterval(() => { els.recTimer.textContent = formatDuration(getCurrentElapsedMs()); }, 1000);
       enableWakeLockAuto();
       updateRecUI();
     });
