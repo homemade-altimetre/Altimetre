@@ -67,8 +67,6 @@
     body.day-theme .map-ctrl-btn.active { background: #047857; color: #ffffff; }
     body.day-theme .rec-bar.recording { background: #d1fae5; }
     body.day-theme .rec-bar.paused { background: #fef3c7; }
-    body.day-theme .modal-card { background: #ffffff; color: #062119; }
-    body.day-theme .modal-stat { background: #f1f7f5; }
     body.day-theme .ride-act-btn { background: rgba(6, 33, 25, 0.06); }
     body.day-theme .alert-ice { background: #e0f2fe; color: #0c4a6e; }
     body.day-theme .alert-fog { background: #e2e8f0; color: #1e293b; }
@@ -316,152 +314,89 @@
     .btn-secondary { background: var(--glass); color: var(--text); border: 1px solid var(--glass-border-subtle); }
     .btn-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
     .btn-sky { background: rgba(56, 189, 248, 0.16); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.32); }
-    .btn-danger { background: rgba(2size: 0.68rem; color: var(--muted); }
-
-    .wind-row { display: flex; align-items: center; justify-content: space-between; }
-    .wind-compass {
-      width: 42px; height: 42px; border-radius: 50%;
-      border: 1.5px solid rgba(52, 211, 153, 0.35);
-      background: rgba(10, 18, 16, 0.6);
-      display: grid; place-items: center;
-    }
-    .wind-arrow { transition: transform 0.35s ease; }
-
-    .trend-up { color: var(--emerald); }
-    .trend-down { color: var(--amber); }
-
-    .alert-box {
-      border-radius: 12px; padding: 10px 12px; font-size: 0.76rem; font-weight: 600;
-      display: none; line-height: 1.35;
-    }
-    .alert-box.show { display: block; }
-    .alert-ice { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; }
-    .alert-fog { background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(203, 213, 225, 0.38); color: #e2e8f0; }
-    .alert-press { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
-
-    #map, #routeMap { width: 100%; height: 195px; border-radius: 16px; border: 1px solid var(--glass-border-subtle); background: #0d1614; z-index: 1; }
-    #routeMap { height: 215px; }
-
-    .map-box { position: relative; }
-    .map-ctrl-group {
-      position: absolute; top: 10px; right: 10px; z-index: 1001;
-      display: flex; gap: 6px;
-    }
-    .map-ctrl-btn {
-      background: rgba(10, 18, 16, 0.88); color: var(--emerald);
-      border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 10px;
-      padding: 6px 10px; font-size: 0.74rem; font-weight: 700;
-      cursor: pointer; backdrop-filter: blur(8px);
-    }
-    .map-ctrl-btn.active { background: var(--emerald); color: #052016; }
-    .map-box.fullscreen {
-      position: fixed !important; inset: 0 !important; z-index: 9999 !important;
-      background: var(--bg); padding: 0;
-    }
-    .map-box.fullscreen #map,
-    .map-box.fullscreen #routeMap {
-      height: 100dvh !important; width: 100vw !important;
-      border-radius: 0 !important; border: none !important;
-    }
-    .map-box.fullscreen .map-ctrl-group {
-      top: calc(env(safe-area-inset-top, 12px) + 12px);
-      right: 12px;
-    }
-    .map-box.fullscreen .map-ctrl-btn {
-      padding: 9px 13px; font-size: 0.82rem;
-      background: rgba(10, 18, 16, 0.94); color: var(--text);
-    }
-    .map-box.fullscreen .map-ctrl-btn.active { background: var(--emerald); color: #052016; }
-
-    .route-inputs { display: flex; flex-direction: column; gap: 8px; }
-    .input-row { display: flex; gap: 6px; }
-    .text-input {
-      flex: 1; background: rgba(10, 18, 16, 0.85); color: var(--text);
-      border: 1px solid var(--glass-border-subtle); border-radius: 11px;
-      padding: 10px 12px; font-size: 0.82rem; outline: none; user-select: text;
-    }
-    .text-input:focus { border-color: var(--emerald); }
-    .mini-btn {
-      background: var(--glass); color: var(--emerald); border: 1px solid var(--glass-border);
-      border-radius: 11px; padding: 0 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-
-    .time-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .time-chip {
-      background: var(--glass); color: var(--muted); border: 1px solid var(--glass-border-subtle);
-      border-radius: 10px; padding: 7px 4px; font-size: 0.7rem; font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .time-chip.active {
-      background: var(--emerald-dim); color: var(--emerald); border-color: rgba(52, 211, 153, 0.35);
-    }
-
-    .fav-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-    .fav-chip {
-      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
-      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
-      color: #bae6fd; border-radius: 999px; padding: 5px 10px; font-size: 0.7rem; font-weight: 600; cursor: pointer;
-    }
-    .fav-chip .fav-del { color: var(--red); font-weight: 800; padding-left: 2px; }
-
-    .section-head {
-      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.9px; color: var(--muted); padding: 4px 2px 0 2px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .section-link { color: var(--emerald); font-size: 0.68rem; font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; background: none; border: none; }
-
-    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
-    .log-item { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 13px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 8px; }
-    .log-item.col { flex-direction: column; align-items: stretch; gap: 8px; }
-    .log-main { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-    .log-title { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .log-meta { font-size: 0.69rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .ride-act-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .ride-act-btn {
-      background: rgba(255, 255, 255, 0.05); color: var(--text);
-      border: 1px solid var(--glass-border-subtle); border-radius: 8px;
-      padding: 6px 4px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
-    }
-    .ride-act-btn.track { background: var(--emerald-dim); color: var(--emerald); border-color: rgba(52, 211, 153, 0.28); }
-    .ride-act-btn.card { background: rgba(56, 189, 248, 0.14); color: var(--sky); border-color: rgba(56, 189, 248, 0.28); }
-    .ride-act-btn.del { background: rgba(248, 113, 113, 0.12); color: var(--red); border-color: rgba(248, 113, 113, 0.25); }
-
-    .log-del { background: rgba(248, 113, 113, 0.12); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.25); border-radius: 8px; padding: 6px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
-    .risk-tag { font-size: 0.62rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
-    .risk-ice { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
-    .risk-fog { background: rgba(203, 213, 225, 0.2); color: #f1f5f9; }
-    .risk-ok { background: var(--emerald-dim); color: var(--emerald); }
-    .empty-state { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 16px 12px; background: var(--glass); border-radius: 14px; border: 1px dashed var(--glass-border-subtle); }
-
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    button.action-btn { border: none; border-radius: 13px; padding: 12px 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: var(--emerald); color: #052016; }
-    .btn-secondary { background: var(--glass); color: var(--text); border: 1px solid var(--glass-border-subtle); }
-    .btn-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
-    .btn-sky { background: rgba(56, 189, 248, 0.16); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.32); }
     .btn-danger { background: rgba(248, 113, 113, 0.14); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.28); }
     .error-msg { color: var(--red); font-size: 0.76rem; text-align: center; min-height: 1.2em; word-break: break-word; }
     .helper-note { font-size: 0.67rem; color: var(--muted); text-align: center; }
 
-    /* Sürüş Sonu Özet Modalı */
-    .modal-overlay {
-      position: fixed; inset: 0; z-index: 10000;
-      background: rgba(4, 10, 8, 0.84); backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; padding: 18px;
+    /* Sürüş Özeti Kartı (Sadece Kayıt Sekmesinde) */
+    .summary-panel {
+      display: none;
+      background: linear-gradient(160deg, rgba(22, 42, 36, 0.9) 0%, rgba(12, 21, 19, 0.95) 100%);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 20px;
+      padding: 16px;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     }
-    .modal-overlay.show { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 390px;
-      background: linear-gradient(160deg, #12241f 0%, #091310 100%);
-      border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 22px;
-      padding: 20px; display: flex; flex-direction: column; gap: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    .summary-panel.show { display: flex; }
+
+    body.day-theme .summary-panel {
+      background: #ffffff;
+      border-color: rgba(4, 120, 87, 0.35);
+      box-shadow: 0 8px 22px rgba(6, 33, 25, 0.1);
     }
-    .modal-title { font-size: 1.05rem; font-weight: 800; color: var(--emerald); text-align: center; letter-spacing: 0.5px; }
-    .modal-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .modal-stat { background: rgba(10, 18, 16, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 10px 12px; }
-    .modal-stat-lbl { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
-    .modal-stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    body.day-theme .summary-header {
+      border-bottom-color: rgba(15, 23, 42, 0.1);
+    }
+    .summary-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--emerald);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .summary-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .summary-stat {
+      background: rgba(10, 18, 16, 0.65);
+      border: 1px solid var(--glass-border-subtle);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    body.day-theme .summary-stat { background: #f1f7f5; }
+
+    .summary-stat.wide { grid-column: 1 / -1; }
+    .summary-stat-lbl {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .summary-stat-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-stat-val.accent { color: var(--emerald); }
+    .summary-stat-val.sky { color: var(--sky); }
 
     /* Yatay Ekran (Landscape / Motosiklet Gidon Modu) */
     @media (orientation: landscape) and (max-height: 600px) {
@@ -472,9 +407,7 @@
         max-width: 980px;
         gap: 7px;
       }
-      header {
-        padding: 2px 2px;
-      }
+      header { padding: 2px 2px; }
       .brand-icon { width: 24px; height: 24px; }
       .brand { font-size: 0.84rem; }
       .tab-btn { padding: 6px 8px; font-size: 0.74rem; }
@@ -483,7 +416,6 @@
       .rec-timer { font-size: 1.05rem; }
       .rec-btn { padding: 7px 11px; font-size: 0.74rem; }
 
-      /* Normal Kokpit: Sol Hero + Sağ Kartlar */
       #tab-cockpit.active {
         display: grid;
         grid-template-columns: 1.05fr 1fr;
@@ -492,53 +424,26 @@
       }
       #tab-cockpit .alert-box,
       #tab-cockpit .compass-bar,
-      #tab-cockpit .actions {
-        grid-column: 1 / -1;
-      }
-      #tab-cockpit .hero-card {
-        padding: 12px 14px 10px 14px;
-      }
-      #tab-cockpit .altitude-value {
-        font-size: 3.4rem;
-      }
-      #tab-cockpit .chart-wrap {
-        margin-top: 8px;
-        padding-top: 6px;
-      }
-      #tab-cockpit .sparkline {
-        height: 40px;
-      }
-      #tab-cockpit .grid {
-        gap: 7px;
-      }
-      #tab-cockpit .card {
-        padding: 10px 12px;
-      }
+      #tab-cockpit .actions { grid-column: 1 / -1; }
+      #tab-cockpit .hero-card { padding: 12px 14px 10px 14px; }
+      #tab-cockpit .altitude-value { font-size: 3.4rem; }
+      #tab-cockpit .chart-wrap { margin-top: 8px; padding-top: 6px; }
+      #tab-cockpit .sparkline { height: 40px; }
+      #tab-cockpit .grid { gap: 7px; }
+      #tab-cockpit .card { padding: 10px 12px; }
 
-      /* Sürüş Modu + Yatay: Geniş Motosiklet Gösterge Paneli */
-      body.ride-mode #tab-cockpit.active {
-        display: flex;
-        flex-direction: column;
-      }
+      body.ride-mode #tab-cockpit.active { display: flex; flex-direction: column; }
       body.ride-mode .hero-card {
         display: grid;
         grid-template-columns: 1fr 1.2fr;
         align-items: center;
-        gap: 12px;
-        padding: 16px 24px;
+        gap: 10px;
+        padding: 14px 22px;
         text-align: left;
       }
-      body.ride-mode .hero-label {
-        grid-column: 1;
-        margin-bottom: 0;
-      }
-      body.ride-mode .altitude-wrap {
-        grid-column: 1;
-        justify-content: flex-start;
-      }
-      body.ride-mode .altitude-value {
-        font-size: 4.6rem;
-      }
+      body.ride-mode .hero-label { grid-column: 1; margin-bottom: 0; }
+      body.ride-mode .altitude-wrap { grid-column: 1; justify-content: flex-start; }
+      body.ride-mode .altitude-value { font-size: 4.5rem; }
       body.ride-mode .ride-speed-box {
         grid-column: 2;
         grid-row: 1 / span 2;
@@ -549,28 +454,18 @@
         border-left: 1px solid rgba(52, 211, 153, 0.25);
         align-items: center;
       }
-      body.ride-mode .ride-stat-val {
-        font-size: 2.8rem;
-      }
-      body.ride-mode .ride-extra-box {
-        grid-column: 1 / -1;
-        margin-top: 4px;
-        padding-top: 10px;
-      }
+      body.ride-mode .ride-stat-val { font-size: 2.7rem; }
+      body.ride-mode .slope-bar-wrap { grid-column: 1 / -1; margin-top: 2px; }
+      body.ride-mode .ride-extra-box { grid-column: 1 / -1; margin-top: 2px; padding-top: 8px; }
 
-      /* Hava Sekmesi: 3 Sütunlu Yatay Izgara */
-      #tab-weather .grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 7px;
-      }
+      #tab-weather .grid { grid-template-columns: repeat(3, 1fr); gap: 7px; }
       #tab-weather .card { padding: 10px 12px; }
       #tab-weather .card-full { grid-column: span 2; }
 
-      /* Rota ve Kayıt Haritaları */
       #map, #routeMap { height: 220px; }
       .log-list { max-height: 260px; }
-      .modal-card { max-width: 560px; padding: 14px 18px; gap: 10px; }
-      .modal-stats { grid-template-columns: repeat(3, 1fr); }
+      .summary-grid { grid-template-columns: repeat(4, 1fr); }
+      .summary-stat.wide { grid-column: span 2; }
     }
   </style>
 </head>
@@ -609,8 +504,9 @@
     </div>
 
     <div class="quick-toggles">
-      <button class="toggle-btn" id="wakeLockBtn">Ekranı Açık Tut: Kapalı</button>
+      <button class="toggle-btn" id="wakeLockBtn">Ekran Açık: Kapalı</button>
       <button class="toggle-btn" id="rideModeBtn">Sürüş Modu: Kapalı</button>
+      <button class="toggle-btn" id="dayThemeBtn">Tema: Gece</button>
     </div>
 
     <!-- SÜRÜŞ KAYIT KONTROLÜ -->
@@ -649,7 +545,20 @@
           <div><div class="ride-stat-val" id="rideGradeVal">0%</div><div class="ride-stat-lbl">Eğim</div></div>
         </div>
 
+        <div class="slope-bar-wrap">
+          <div class="slope-bar-track">
+            <div class="slope-bar-center"></div>
+            <div class="slope-bar-fill" id="slopeBarFill"></div>
+          </div>
+          <div class="slope-bar-labels">
+            <span>İniş -20%</span>
+            <span>Düz</span>
+            <span>Tırmanış +20%</span>
+          </div>
+        </div>
+
         <div class="ride-extra-box">
+          <div class="ride-pill dir">Yön: <span id="rideHeadingPill">--</span></div>
           <div class="ride-pill">Hissedilen: <span id="rideChillPill">--</span>°C</div>
           <div class="ride-pill warn" id="rideAlertPill" style="display:none;"></div>
         </div>
@@ -679,7 +588,7 @@
       </div>
 
       <div class="grid hide-in-ride">
-        <div class="card"><div class="card-label"><span>Anlık Hız</span></div><div class="card-value"><span id="speedValue">0</span> <small>km/s</small></div><div class="card-sub">Mesafe: <span id="distValue">0.0</span> km</div></div>
+        <div class="card"><div class="card-label"><span>Anlık Hız</span></div><div class="card-value"><span id="speedValue">0</span> <small>km/s</small></div><div class="card-sub">Maks: <span id="maxSpeedValue">0</span> km/s • <span id="distValue">0.0</span> km</div></div>
         <div class="card"><div class="card-label"><span>Anlık Eğim</span></div><div class="card-value"><span id="gradeValue">0.0</span> <small>%</small></div><div class="card-sub" id="coordsShort">Konum bekleniyor</div></div>
         <div class="card"><div class="card-label"><span>Toplam Tırmanış</span></div><div class="card-value trend-up">+<span id="gainValue">0</span> <small>m</small></div><div class="card-sub">Maks: <span id="maxAltValue">--</span> m</div></div>
         <div class="card"><div class="card-label"><span>Toplam İniş</span></div><div class="card-value trend-down">-<span id="lossValue">0</span> <small>m</small></div><div class="card-sub">Min: <span id="minAltValue">--</span> m</div></div>
@@ -761,6 +670,9 @@
           <button class="mini-btn" id="useCurrentLocBtn" title="Mevcut Konum">GPS</button>
         </div>
         <div class="input-row">
+          <input class="text-input" id="routeWayInput" type="text" placeholder="Ara Durak (isteğe bağlı, ör. Mihalıççık)" />
+        </div>
+        <div class="input-row">
           <input class="text-input" id="routeEndInput" type="text" placeholder="Varış (ör. Sarıcakaya)" value="Sarıcakaya" />
           <button class="mini-btn" id="saveFavRouteBtn" title="Rotayı Favorilere Ekle">☆ Kaydet</button>
         </div>
@@ -820,6 +732,7 @@
     <section class="tab-panel" id="tab-logs">
       <div class="map-box" id="logMapBox">
         <div class="map-ctrl-group">
+          <button class="map-ctrl-btn active" id="followMapBtn" type="button" onclick="toggleFollowMap()" title="Beni Takip Et">◎ Takip</button>
           <button class="map-ctrl-btn" id="logTopoBtn" type="button" onclick="toggleMapLayer('log')">Topo</button>
           <button class="map-ctrl-btn" type="button" onclick="toggleMapFullscreen('logMapBox', map, this)">⛶ Büyüt</button>
         </div>
@@ -834,6 +747,53 @@
         <button class="action-btn btn-danger" id="clearLogsBtn">Kayıtları Temizle</button>
       </div>
 
+      <!-- SÜRÜŞ TAMAMLANDI ÖZET KARTI (Sadece Kayıt Sekmesi) -->
+      <div class="summary-panel" id="summaryModal">
+        <div class="summary-header">
+          <div class="summary-title">Sürüş Tamamlandı</div>
+          <span class="summary-badge">Özet</span>
+        </div>
+        <div class="input-row">
+          <input class="text-input" id="rideNameInput" type="text" placeholder="Sürüşe isim / not ver (ör. Sarıcakaya turu)" />
+          <button class="mini-btn" id="saveRideNameBtn" type="button">Kaydet</button>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-stat">
+            <div class="summary-stat-lbl">Süre</div>
+            <div class="summary-stat-val" id="sumDur">00:00:00</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-lbl">Mesafe</div>
+            <div class="summary-stat-val accent" id="sumDist">0.0 km</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-lbl">Maks. Rakım</div>
+            <div class="summary-stat-val" id="sumMaxAlt">-- m</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-lbl">En Düşük Hiss.</div>
+            <div class="summary-stat-val sky" id="sumMinChill">-- °C</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-lbl">Ort. Hız</div>
+            <div class="summary-stat-val" id="sumAvgSpd">0 km/s</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-lbl">Maks. Hız</div>
+            <div class="summary-stat-val accent" id="sumMaxSpd">0 km/s</div>
+          </div>
+          <div class="summary-stat wide">
+            <div class="summary-stat-lbl">Toplam Tırmanış / İniş</div>
+            <div class="summary-stat-val" id="sumGainLoss">+0 / -0 m</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="action-btn btn-sky" id="modalCardBtn" type="button">Özet Kartı İndir</button>
+          <button class="action-btn btn-primary" id="modalGpxBtn" type="button">GPX İndir</button>
+        </div>
+        <button class="action-btn btn-secondary" id="modalCloseBtn" type="button" style="width:100%;">Kapat</button>
+      </div>
+
       <div class="section-head">
         <span>Sürüş Geçmişi</span>
         <button class="section-link" id="resetPreviewTrackBtn" style="display:none;" type="button">Canlı İze Dön</button>
@@ -845,26 +805,6 @@
     </section>
 
     <div class="error-msg" id="errorMsg"></div>
-  </div>
-
-  <!-- SÜRÜŞ TAMAMLANDI ÖZET MODALI -->
-  <div class="modal-overlay" id="summaryModal">
-    <div class="modal-card">
-      <div class="modal-title">Sürüş Tamamlandı</div>
-      <div class="modal-stats">
-        <div class="modal-stat"><div class="modal-stat-lbl">Süre</div><div class="modal-stat-val" id="sumDur">00:00:00</div></div>
-        <div class="modal-stat"><div class="modal-stat-lbl">Mesafe</div><div class="modal-stat-val" id="sumDist">0.0 km</div></div>
-        <div class="modal-stat"><div class="modal-stat-lbl">Maks. Rakım</div><div class="modal-stat-val" id="sumMaxAlt">-- m</div></div>
-        <div class="modal-stat"><div class="modal-stat-lbl">Ort. Hız</div><div class="modal-stat-val" id="sumAvgSpd">0 km/s</div></div>
-        <div class="modal-stat"><div class="modal-stat-lbl">Tırmanış / İniş</div><div class="modal-stat-val" id="sumGainLoss">+0 / -0 m</div></div>
-        <div class="modal-stat"><div class="modal-stat-lbl">En Düşük Hiss.</div><div class="modal-stat-val" id="sumMinChill">-- °C</div></div>
-      </div>
-      <div class="actions">
-        <button class="action-btn btn-sky" id="modalCardBtn">Özet Kartı İndir</button>
-        <button class="action-btn btn-primary" id="modalGpxBtn">GPX İndir</button>
-      </div>
-      <button class="action-btn btn-secondary" id="modalCloseBtn" style="width:100%;">Kapat</button>
-    </div>
   </div>
 
   <script>
@@ -881,9 +821,10 @@
       altValue: getEl('altValue'), altSourceLabel: getEl('altSourceLabel'),
       accValue: getEl('accValue'), demAltValue: getEl('demAltValue'),
       offsetBadge: getEl('offsetBadge'), offsetVal: getEl('offsetVal'),
-      speedValue: getEl('speedValue'), rideSpeedVal: getEl('rideSpeedVal'),
+      speedValue: getEl('speedValue'), maxSpeedValue: getEl('maxSpeedValue'), rideSpeedVal: getEl('rideSpeedVal'),
       distValue: getEl('distValue'), gradeValue: getEl('gradeValue'),
-      rideGradeVal: getEl('rideGradeVal'), coordsShort: getEl('coordsShort'),
+      rideGradeVal: getEl('rideGradeVal'), slopeBarFill: getEl('slopeBarFill'),
+      rideHeadingPill: getEl('rideHeadingPill'), coordsShort: getEl('coordsShort'),
       gainValue: getEl('gainValue'), lossValue: getEl('lossValue'),
       maxAltValue: getEl('maxAltValue'), minAltValue: getEl('minAltValue'),
       compassValue: getEl('compassValue'), compassCard: getEl('compassCard'),
@@ -903,13 +844,14 @@
       fogAlertCockpit: getEl('fogAlertCockpit'), fogAlertWeather: getEl('fogAlertWeather'),
       weatherAlert: getEl('weatherAlert'), lastApiBtn: getEl('lastApiBtn'),
       rideHistoryList: getEl('rideHistoryList'), resetPreviewTrackBtn: getEl('resetPreviewTrackBtn'),
+      followMapBtn: getEl('followMapBtn'),
       logList: getEl('logList'), errorMsg: getEl('errorMsg'),
-      wakeLockBtn: getEl('wakeLockBtn'), rideModeBtn: getEl('rideModeBtn'),
+      wakeLockBtn: getEl('wakeLockBtn'), rideModeBtn: getEl('rideModeBtn'), dayThemeBtn: getEl('dayThemeBtn'),
       calibrateBtn: getEl('calibrateBtn'), resetSessionBtn: getEl('resetSessionBtn'),
       refreshApiBtn: getEl('refreshApiBtn'), savePointBtn: getEl('savePointBtn'),
       shareCardBtn: getEl('shareCardBtn'), exportGpxBtn: getEl('exportGpxBtn'),
       clearLogsBtn: getEl('clearLogsBtn'),
-      routeStartInput: getEl('routeStartInput'), routeEndInput: getEl('routeEndInput'),
+      routeStartInput: getEl('routeStartInput'), routeWayInput: getEl('routeWayInput'), routeEndInput: getEl('routeEndInput'),
       useCurrentLocBtn: getEl('useCurrentLocBtn'), saveFavRouteBtn: getEl('saveFavRouteBtn'),
       calcRouteBtn: getEl('calcRouteBtn'), presetSaricakayaBtn: getEl('presetSaricakayaBtn'),
       favRoutesBar: getEl('favRoutesBar'), routeChartCard: getEl('routeChartCard'),
@@ -917,8 +859,9 @@
       routeSummaryGrid: getEl('routeSummaryGrid'), rtDist: getEl('rtDist'),
       rtDur: getEl('rtDur'), rtElevRange: getEl('rtElevRange'), rtMinFeels: getEl('rtMinFeels'),
       routePointsList: getEl('routePointsList'),
-      summaryModal: getEl('summaryModal'), sumDur: getEl('sumDur'), sumDist: getEl('sumDist'),
-      sumMaxAlt: getEl('sumMaxAlt'), sumAvgSpd: getEl('sumAvgSpd'),
+      summaryModal: getEl('summaryModal'), rideNameInput: getEl('rideNameInput'), saveRideNameBtn: getEl('saveRideNameBtn'),
+      sumDur: getEl('sumDur'), sumDist: getEl('sumDist'),
+      sumMaxAlt: getEl('sumMaxAlt'), sumAvgSpd: getEl('sumAvgSpd'), sumMaxSpd: getEl('sumMaxSpd'),
       sumGainLoss: getEl('sumGainLoss'), sumMinChill: getEl('sumMinChill'),
       modalCardBtn: getEl('modalCardBtn'), modalGpxBtn: getEl('modalGpxBtn'), modalCloseBtn: getEl('modalCloseBtn')
     };
@@ -943,6 +886,15 @@
 
     let logIsTopo = false, routeIsTopo = false;
     let logTileLayer = null, routeTileLayer = null;
+    let followUser = true;
+
+    function toggleFollowMap() {
+      followUser = !followUser;
+      els.followMapBtn.classList.toggle('active', followUser);
+      if (followUser && map && lastLat !== null && lastLon !== null && !previewTrackLayer) {
+        map.panTo([lastLat, lastLon]);
+      }
+    }
 
     function toggleMapLayer(which) {
       if (which === 'log' && map) {
@@ -968,11 +920,18 @@
       if (!map) {
         map = L.map('map').setView([lat, lon], 13);
         logTileLayer = createTileLayer(logIsTopo).addTo(map);
+        map.on('dragstart', () => {
+          followUser = false;
+          els.followMapBtn.classList.remove('active');
+        });
       }
       if (!userMarker) {
         userMarker = L.circleMarker([lat, lon], { radius: 7, fillColor: '#34d399', color: '#052016', weight: 2, fillOpacity: 1 }).addTo(map).bindPopup('Konumun');
       } else {
         userMarker.setLatLng([lat, lon]);
+      }
+      if (followUser && !previewTrackLayer) {
+        map.panTo([lat, lon], { animate: true, duration: 0.4 });
       }
       refreshMapPins();
       updateLiveTrackLayer();
@@ -1027,18 +986,18 @@
       }, 250);
     });
 
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+      if (tabName === 'logs' && map) setTimeout(() => { map.invalidateSize(); }, 150);
+      if (tabName === 'route') {
+        initRouteMap();
+        if (routeMap) setTimeout(() => { routeMap.invalidateSize(); }, 150);
+      }
+    }
+
     document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        getEl('tab-' + btn.dataset.tab).classList.add('active');
-        if (btn.dataset.tab === 'logs' && map) setTimeout(() => { map.invalidateSize(); }, 150);
-        if (btn.dataset.tab === 'route') {
-          initRouteMap();
-          if (routeMap) setTimeout(() => { routeMap.invalidateSize(); }, 150);
-        }
-      });
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
     document.querySelectorAll('#routeTimeChips .time-chip').forEach(chip => {
@@ -1046,7 +1005,7 @@
         document.querySelectorAll('#routeTimeChips .time-chip').forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
         routeTimeOffset = chip.dataset.offset;
-        if (lastAnalyzedRoute) analyzeRoute(lastAnalyzedRoute.start, lastAnalyzedRoute.end);
+        if (lastAnalyzedRoute) analyzeRoute(lastAnalyzedRoute.start, lastAnalyzedRoute.end, lastAnalyzedRoute.way);
       });
     });
 
@@ -1062,9 +1021,11 @@
 
     window.loadFavRoute = (idx) => {
       const r = favRoutes[idx]; if (!r) return;
-      els.routeStartInput.value = r.start.label; els.routeEndInput.value = r.end.label;
+      els.routeStartInput.value = r.start.label;
+      els.routeWayInput.value = r.way ? r.way.label : '';
+      els.routeEndInput.value = r.end.label;
       selectedStartCoord = r.start; selectedEndCoord = r.end;
-      analyzeRoute(r.start, r.end);
+      analyzeRoute(r.start, r.end, r.way || null);
     };
 
     window.deleteFavRoute = (idx) => {
@@ -1075,9 +1036,10 @@
 
     els.saveFavRouteBtn.addEventListener('click', () => {
       if (!lastAnalyzedRoute) { els.errorMsg.textContent = 'Önce bir rota analiz etmelisin.'; return; }
-      const name = (lastAnalyzedRoute.start.label || 'Başlangıç') + ' → ' + (lastAnalyzedRoute.end.label || 'Varış');
+      const wayPart = lastAnalyzedRoute.way ? (' → ' + lastAnalyzedRoute.way.label) : '';
+      const name = (lastAnalyzedRoute.start.label || 'Başlangıç') + wayPart + ' → ' + (lastAnalyzedRoute.end.label || 'Varış');
       if (!favRoutes.some(r => r.name === name)) {
-        favRoutes.unshift({ name, start: lastAnalyzedRoute.start, end: lastAnalyzedRoute.end });
+        favRoutes.unshift({ name, start: lastAnalyzedRoute.start, end: lastAnalyzedRoute.end, way: lastAnalyzedRoute.way || null });
         if (favRoutes.length > 8) favRoutes.pop();
         localStorage.setItem('altimetre_fav_routes', JSON.stringify(favRoutes));
         renderFavRoutes();
@@ -1090,7 +1052,7 @@
 
     let rawAlt = null, altOffset = 0, currentAlt = null, demElevation = null;
     let currentTempC = null, currentDewPointC = null, currentWindKmh = 0, currentWindDirDeg = null;
-    let currentHeadingDeg = null, currentSpeedKmh = 0, minRideChill = null;
+    let currentHeadingDeg = null, currentSpeedKmh = 0, maxSpeedKmh = 0, minRideChill = null;
     let sunsetIso = null, sunriseIso = null;
     let maxAltitude = null, minAltitude = null, totalGain = 0, totalLoss = 0, totalDistanceM = 0;
     let lastStablePoint = null, lastLat = null, lastLon = null, lastQnh = null, lastApiFetch = 0;
@@ -1126,15 +1088,42 @@
       return out;
     }
 
+    function updateSlopeBar(grade) {
+      const clamped = Math.max(-20, Math.min(20, grade));
+      const pct = Math.abs(clamped) / 20 * 50;
+      if (clamped >= 0) {
+        els.slopeBarFill.style.left = '50%';
+        els.slopeBarFill.style.width = pct + '%';
+        els.slopeBarFill.style.background = clamped >= 8 ? '#34d399' : (clamped >= 2 ? '#10b981' : '#94a3b8');
+      } else {
+        els.slopeBarFill.style.left = (50 - pct) + '%';
+        els.slopeBarFill.style.width = pct + '%';
+        els.slopeBarFill.style.background = clamped <= -8 ? '#f97316' : (clamped <= -2 ? '#f59e0b' : '#94a3b8');
+      }
+    }
+
+    function persistRideHistory() {
+      try {
+        localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory));
+      } catch (e) {
+        if (rideHistory.length > 1) {
+          rideHistory.pop();
+          try { localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory)); } catch (err) {}
+        }
+      }
+    }
+
     function saveRideToHistory(durMs, distKm, avgSpd) {
       const ride = {
         id: Date.now(),
+        name: '',
         date: new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
         durationMs: durMs,
         distKm: Math.round(distKm * 10) / 10,
         maxAlt: maxAltitude !== null ? maxAltitude : (currentAlt !== null ? currentAlt : null),
         minAlt: minAltitude,
         avgSpd: avgSpd,
+        maxSpd: maxSpeedKmh,
         gain: Math.round(totalGain),
         loss: Math.round(totalLoss),
         minChill: minRideChill !== null ? Math.round(minRideChill * 10) / 10 : null,
@@ -1147,40 +1136,80 @@
       };
       rideHistory.unshift(ride);
       if (rideHistory.length > 20) rideHistory.pop();
-      try {
-        localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory));
-      } catch (e) {
-        if (rideHistory.length > 1) {
-          rideHistory.pop();
-          try { localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory)); } catch (err) {}
-        }
-      }
+      persistRideHistory();
       renderRideHistory();
     }
+
+    function applyModalRideName() {
+      if (!rideHistory.length) return;
+      const val = els.rideNameInput.value.trim();
+      rideHistory[0].name = val;
+      persistRideHistory();
+      renderRideHistory();
+    }
+
+    els.saveRideNameBtn.addEventListener('click', () => {
+      applyModalRideName();
+      els.saveRideNameBtn.textContent = '✓ Kaydedildi';
+      setTimeout(() => { els.saveRideNameBtn.textContent = 'Kaydet'; }, 1200);
+    });
 
     function renderRideHistory() {
       if (!rideHistory.length) {
         els.rideHistoryList.innerHTML = '<div class="empty-state">Henüz tamamlanmış bir sürüş kaydı yok.</div>';
         return;
       }
-      els.rideHistoryList.innerHTML = rideHistory.map((r, i) =>
-        '<div class="log-item col">'
-        + '<div class="log-main">'
-        + '<div class="log-title">' + r.date + ' • ' + r.distKm.toFixed(1) + ' km</div>'
-        + '<div class="log-meta">' + formatDuration(r.durationMs)
-        + ' • Maks: ' + (r.maxAlt !== null ? r.maxAlt + ' m' : '--')
-        + ' • +' + r.gain + '/-' + r.loss + ' m'
-        + ' • Ort: ' + r.avgSpd + ' km/s</div>'
-        + '</div>'
-        + '<div class="ride-act-row">'
-        + '<button class="ride-act-btn track" onclick="showRideOnMap(' + i + ')">İz</button>'
-        + '<button class="ride-act-btn card" onclick="downloadRideCard(' + i + ')">Kart</button>'
-        + '<button class="ride-act-btn" onclick="exportRideGpx(' + i + ')">GPX</button>'
-        + '<button class="ride-act-btn del" onclick="deleteRide(' + i + ')">Sil</button>'
-        + '</div>'
-        + '</div>'
-      ).join('');
+      els.rideHistoryList.innerHTML = rideHistory.map((r, i) => {
+        const titleTxt = r.name ? (r.name + ' • ' + r.distKm.toFixed(1) + ' km') : (r.date + ' • ' + r.distKm.toFixed(1) + ' km');
+        const dateSub = r.name ? (r.date + ' • ') : '';
+        return '<div class="log-item col">'
+          + '<div class="log-main">'
+          + '<div class="log-title">' + titleTxt + '</div>'
+          + '<div class="log-meta">' + dateSub + formatDuration(r.durationMs)
+          + ' • Maks: ' + (r.maxAlt !== null ? r.maxAlt + ' m' : '--')
+          + ' • +' + r.gain + '/-' + r.loss + ' m'
+          + ' • Ort: ' + r.avgSpd + ' / Maks: ' + (r.maxSpd || 0) + ' km/s</div>'
+          + '</div>'
+          + '<div class="ride-act-row">'
+          + '<button class="ride-act-btn track" onclick="showRideOnMap(' + i + ')">İz</button>'
+          + '<button class="ride-act-btn card" onclick="downloadRideCard(' + i + ')">Kart</button>'
+          + '<button class="ride-act-btn" onclick="exportRideGpx(' + i + ')">GPX</button>'
+          + '<button class="ride-act-btn" onclick="openRideAsRoute(' + i + ')">Rota</button>'
+          + '<button class="ride-act-btn" onclick="renameRide(' + i + ')">İsim</button>'
+          + '<button class="ride-act-btn del" onclick="deleteRide(' + i + ')">Sil</button>'
+          + '</div>'
+          + '</div>';
+      }).join('');
     }
+
+    window.renameRide = (idx) => {
+      const r = rideHistory[idx]; if (!r) return;
+      const next = prompt('Sürüş için isim veya kısa not:', r.name || '');
+      if (next !== null) {
+        r.name = next.trim();
+        persistRideHistory();
+        renderRideHistory();
+      }
+    };
+
+    window.openRideAsRoute = (idx) => {
+      const r = rideHistory[idx];
+      if (!r || !r.track || r.track.length < 2) {
+        els.errorMsg.textContent = 'Bu sürüşte rota olarak açılabilecek yeterli GPS noktası yok.';
+        return;
+      }
+      const sPt = r.track[0];
+      const ePt = r.track[r.track.length - 1];
+      const startObj = { lat: sPt.lat, lon: sPt.lon, label: (r.name ? r.name + ' Baş.' : 'Başlangıç') };
+      const endObj = { lat: ePt.lat, lon: ePt.lon, label: (r.name ? r.name + ' Bit.' : 'Bitiş') };
+      els.routeStartInput.value = sPt.lat.toFixed(4) + ', ' + sPt.lon.toFixed(4);
+      els.routeWayInput.value = '';
+      els.routeEndInput.value = ePt.lat.toFixed(4) + ', ' + ePt.lon.toFixed(4);
+      selectedStartCoord = startObj;
+      selectedEndCoord = endObj;
+      switchTab('route');
+      analyzeRoute(startObj, endObj, null);
+    };
 
     window.showRideOnMap = (idx) => {
       const r = rideHistory[idx];
@@ -1210,7 +1239,7 @@
     window.exportRideGpx = (idx) => { const r = rideHistory[idx]; if (r) exportGpx(r.track, 'altimetre-surus-' + (r.id || 'kayit') + '.gpx'); };
     window.deleteRide = (idx) => {
       rideHistory.splice(idx, 1);
-      localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory));
+      persistRideHistory();
       renderRideHistory();
     };
 
@@ -1240,13 +1269,16 @@
     }
 
     function resetSessionData() {
-      maxAltitude = null; minAltitude = null; totalGain = 0; totalLoss = 0; totalDistanceM = 0; minRideChill = null;
+      maxAltitude = null; minAltitude = null; totalGain = 0; totalLoss = 0; totalDistanceM = 0;
+      maxSpeedKmh = 0; minRideChill = null;
       altHistory = []; trackPoints = []; lastStablePoint = null;
       elapsedMs = 0; recStartTs = null;
       els.maxAltValue.textContent = '--'; els.minAltValue.textContent = '--';
+      els.maxSpeedValue.textContent = '0';
       els.gainValue.textContent = '0'; els.lossValue.textContent = '0';
       els.distValue.textContent = '0.0'; els.gradeValue.textContent = '0.0'; els.rideGradeVal.textContent = '0%';
       els.recTimer.textContent = '00:00:00';
+      updateSlopeBar(0);
       updateSparkline();
       updateLiveTrackLayer();
     }
@@ -1256,12 +1288,13 @@
       try {
         wakeLock = await navigator.wakeLock.request('screen');
         els.wakeLockBtn.classList.add('on');
-        els.wakeLockBtn.textContent = 'Ekranı Açık Tut: Açık';
+        els.wakeLockBtn.textContent = 'Ekran Açık: Açık';
       } catch (e) {}
     }
 
     els.startRecBtn.addEventListener('click', () => {
       if (previewTrackLayer && map) { map.removeLayer(previewTrackLayer); previewTrackLayer = null; els.resetPreviewTrackBtn.style.display = 'none'; }
+      els.summaryModal.classList.remove('show');
       resetSessionData();
       recState = 'recording';
       recStartTs = Date.now();
@@ -1308,17 +1341,30 @@
 
       saveRideToHistory(elapsedMs, distKm, avgSpd);
 
+      els.rideNameInput.value = '';
       els.sumDur.textContent = formatDuration(elapsedMs);
       els.sumDist.textContent = distKm.toFixed(1) + ' km';
       els.sumMaxAlt.textContent = (maxAltitude !== null ? maxAltitude : '--') + ' m';
       els.sumAvgSpd.textContent = avgSpd + ' km/s';
+      els.sumMaxSpd.textContent = maxSpeedKmh + ' km/s';
       els.sumGainLoss.textContent = '+' + Math.round(totalGain) + ' / -' + Math.round(totalLoss) + ' m';
       els.sumMinChill.textContent = (minRideChill !== null ? minRideChill.toFixed(1) : '--') + ' °C';
+
+      switchTab('logs');
       els.summaryModal.classList.add('show');
+      setTimeout(() => {
+        els.summaryModal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
     });
 
-    els.modalCloseBtn.addEventListener('click', () => { els.summaryModal.classList.remove('show'); });
-    els.modalCardBtn.addEventListener('click', () => { downloadSummaryCard(); });
+    els.modalCloseBtn.addEventListener('click', () => {
+      if (els.rideNameInput.value.trim() && rideHistory.length && !rideHistory[0].name) applyModalRideName();
+      els.summaryModal.classList.remove('show');
+    });
+    els.modalCardBtn.addEventListener('click', () => {
+      if (els.rideNameInput.value.trim() && rideHistory.length && !rideHistory[0].name) applyModalRideName();
+      downloadSummaryCard(rideHistory[0] || null);
+    });
     els.modalGpxBtn.addEventListener('click', () => { exportGpx(); });
 
     function setStatus(state, text) {
@@ -1519,18 +1565,27 @@
       return idx >= 0 ? idx : 0;
     }
 
-    async function analyzeRoute(startOverride, endOverride) {
+    async function analyzeRoute(startOverride, endOverride, wayOverride) {
       initRouteMap();
       els.errorMsg.textContent = '';
       els.routePointsList.innerHTML = '<div class="empty-state">Rota ve hava profili hesaplanıyor...</div>';
 
       try {
         const start = startOverride || selectedStartCoord || await geocodePlace(els.routeStartInput.value);
+        const wayText = els.routeWayInput.value.trim();
+        let way = wayOverride || null;
+        if (!way && wayText) {
+          await new Promise(r => setTimeout(r, 1100));
+          way = await geocodePlace(wayText);
+        }
         if (!startOverride && !endOverride) await new Promise(r => setTimeout(r, 1100));
         const end = endOverride || selectedEndCoord || await geocodePlace(els.routeEndInput.value);
-        lastAnalyzedRoute = { start, end };
+        lastAnalyzedRoute = { start, end, way };
 
-        const osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + start.lon + ',' + start.lat + ';' + end.lon + ',' + end.lat + '?overview=full&geometries=geojson';
+        const coordParts = way
+          ? start.lon + ',' + start.lat + ';' + way.lon + ',' + way.lat + ';' + end.lon + ',' + end.lat
+          : start.lon + ',' + start.lat + ';' + end.lon + ',' + end.lat;
+        const osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + coordParts + '?overview=full&geometries=geojson';
         const rRes = await fetch(osrmUrl);
         if (!rRes.ok) throw new Error('Rota servisi yanıt vermedi');
         const rData = await rRes.json();
@@ -1549,7 +1604,7 @@
         routeLineLayer = L.polyline(latLngs, { color: '#34d399', weight: 4, opacity: 0.9 }).addTo(routeMap);
         routeMap.fitBounds(routeLineLayer.getBounds(), { padding: [22, 22] });
 
-        const SAMPLE_COUNT = 7;
+        const SAMPLE_COUNT = way ? 8 : 7;
         const samples = [];
         for (let i = 0; i < SAMPLE_COUNT; i++) {
           const idx = Math.round((i / (SAMPLE_COUNT - 1)) * (coords.length - 1));
@@ -1618,6 +1673,13 @@
             + '</div></div>';
         }).join('');
 
+        if (way) {
+          const wm = L.circleMarker([way.lat, way.lon], {
+            radius: 7, fillColor: '#f59e0b', color: '#052016', weight: 2, fillOpacity: 1
+          }).addTo(routeMap).bindPopup('<b>Ara Durak: ' + way.label + '</b>');
+          routeMarkers.push(wm);
+        }
+
         updateRouteChart(elevArray);
         els.rtDist.textContent = totalKm.toFixed(1);
         const h = Math.floor(totalMin / 60), m = totalMin % 60;
@@ -1648,10 +1710,12 @@
     els.calcRouteBtn.addEventListener('click', () => { analyzeRoute(); });
     els.presetSaricakayaBtn.addEventListener('click', () => {
       els.routeStartInput.value = 'Eskişehir Merkez';
+      els.routeWayInput.value = '';
       els.routeEndInput.value = 'Sarıcakaya';
       analyzeRoute(
         { lat: 39.7767, lon: 30.5206, label: 'Eskişehir Merkez' },
-        { lat: 40.0389, lon: 30.6167, label: 'Sarıcakaya' }
+        { lat: 40.0389, lon: 30.6167, label: 'Sarıcakaya' },
+        null
       );
     });
 
@@ -1741,6 +1805,7 @@
               const grade = Math.max(-35, Math.min(35, (dAlt / dist) * 100));
               els.gradeValue.textContent = grade.toFixed(1);
               els.rideGradeVal.textContent = Math.round(grade) + '%';
+              updateSlopeBar(grade);
               lastStablePoint = { lat: c.latitude, lon: c.longitude, alt: adjAlt };
             }
           } else {
@@ -1760,14 +1825,20 @@
       currentSpeedKmh = (c.speed !== null && c.speed >= 0) ? Math.round(c.speed * 3.6) : 0;
       els.speedValue.textContent = currentSpeedKmh;
       els.rideSpeedVal.textContent = currentSpeedKmh;
+      if (recState === 'recording' && currentSpeedKmh > maxSpeedKmh) {
+        maxSpeedKmh = currentSpeedKmh;
+        els.maxSpeedValue.textContent = maxSpeedKmh;
+      }
       updateRideWindChill();
 
       if (c.heading !== null && !isNaN(c.heading)) {
         currentHeadingDeg = c.heading;
         const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
         const d = Math.round(c.heading) % 360;
+        const card = dirs[Math.round(d / 45) % 8];
         els.compassValue.textContent = d + '°';
-        els.compassCard.textContent = dirs[Math.round(d / 45) % 8];
+        els.compassCard.textContent = card;
+        els.rideHeadingPill.textContent = card + ' ' + d + '°';
       }
       updateRelativeWind();
 
@@ -1785,12 +1856,14 @@
       const distKm = isHist ? rideObj.distKm : (totalDistanceM / 1000);
       const hours = durMs / 3600000;
       const avgSpd = isHist ? rideObj.avgSpd : (hours > 0.001 ? Math.round(distKm / hours) : 0);
+      const maxSpd = isHist ? (rideObj.maxSpd || 0) : maxSpeedKmh;
       const maxA = isHist ? rideObj.maxAlt : (maxAltitude !== null ? maxAltitude : currentAlt);
       const gVal = isHist ? rideObj.gain : Math.round(totalGain);
       const lVal = isHist ? rideObj.loss : Math.round(totalLoss);
       const minCh = isHist ? rideObj.minChill : minRideChill;
       const histArr = isHist ? (rideObj.altHistory || []) : altHistory;
       const dateStr = isHist ? rideObj.date : new Date().toLocaleDateString('tr-TR');
+      const rideTitle = isHist && rideObj.name ? rideObj.name : ('SÜRÜŞ ÖZETİ  •  ' + dateStr);
       const latVal = isHist ? rideObj.lastLat : lastLat;
       const lonVal = isHist ? rideObj.lastLon : lastLon;
       const tempVal = isHist ? rideObj.tempC : currentTempC;
@@ -1811,7 +1884,7 @@
       }
 
       ctx.fillStyle = '#34d399'; ctx.font = 'bold 42px -apple-system, sans-serif'; ctx.fillText('OUTDOOR ALTİMETRE', 90, 170);
-      ctx.fillStyle = '#86a39a'; ctx.font = '500 32px -apple-system, sans-serif'; ctx.fillText('SÜRÜŞ ÖZETİ  •  ' + dateStr, 90, 225);
+      ctx.fillStyle = '#86a39a'; ctx.font = '500 32px -apple-system, sans-serif'; ctx.fillText(rideTitle, 90, 225);
       ctx.fillStyle = '#86a39a'; ctx.font = '600 30px -apple-system, sans-serif'; ctx.fillText('MAKSİMUM RAKIM', 90, 405);
       ctx.fillStyle = '#ffffff'; ctx.font = '800 170px -apple-system, sans-serif';
       ctx.fillText((maxA !== null && maxA !== undefined ? maxA : '--') + ' m', 90, 575);
@@ -1837,7 +1910,7 @@
         { label: 'SÜRÜŞ SÜRESİ', val: formatDuration(durMs), color: '#f0fdf4' },
         { label: 'TOPLAM TIRMANIŞ', val: '+' + gVal + ' m', color: '#34d399' },
         { label: 'TOPLAM İNİŞ', val: '-' + lVal + ' m', color: '#f59e0b' },
-        { label: 'ORTALAMA HIZ', val: avgSpd + ' km/s', color: '#34d399' },
+        { label: 'ORT. / MAKS. HIZ', val: avgSpd + ' / ' + maxSpd + ' km/s', color: '#34d399' },
         { label: 'EN DÜŞÜK HİSSEDİLEN', val: (minCh !== null && minCh !== undefined ? minCh.toFixed(1) : '--') + ' °C', color: '#38bdf8' }
       ];
       cards.forEach((item, i) => {
@@ -1845,7 +1918,7 @@
         ctx.fillStyle = 'rgba(19, 31, 28, 0.85)'; ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect(x, y, 435, 190, 26); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#86a39a'; ctx.font = '600 23px -apple-system, sans-serif'; ctx.fillText(item.label, x + 34, y + 60);
-        ctx.fillStyle = item.color; ctx.font = '800 54px -apple-system, sans-serif'; ctx.fillText(item.val, x + 34, y + 135);
+        ctx.fillStyle = item.color; ctx.font = '800 48px -apple-system, sans-serif'; ctx.fillText(item.val, x + 34, y + 135);
       });
 
       if (latVal !== null && lonVal !== null && latVal !== undefined) {
@@ -1877,11 +1950,11 @@
       if (!('wakeLock' in navigator)) { els.errorMsg.textContent = 'Bu tarayıcı desteklemiyor.'; return; }
       if (wakeLock) {
         await wakeLock.release(); wakeLock = null;
-        els.wakeLockBtn.classList.remove('on'); els.wakeLockBtn.textContent = 'Ekranı Açık Tut: Kapalı';
+        els.wakeLockBtn.classList.remove('on'); els.wakeLockBtn.textContent = 'Ekran Açık: Kapalı';
       } else {
         try {
           wakeLock = await navigator.wakeLock.request('screen');
-          els.wakeLockBtn.classList.add('on'); els.wakeLockBtn.textContent = 'Ekranı Açık Tut: Açık';
+          els.wakeLockBtn.classList.add('on'); els.wakeLockBtn.textContent = 'Ekran Açık: Açık';
         } catch (e) { els.errorMsg.textContent = 'Ekran kilidi aktif edilemedi.'; }
       }
     });
@@ -1890,6 +1963,12 @@
       const isOn = document.body.classList.toggle('ride-mode');
       els.rideModeBtn.classList.toggle('on', isOn);
       els.rideModeBtn.textContent = isOn ? 'Sürüş Modu: Açık' : 'Sürüş Modu: Kapalı';
+    });
+
+    els.dayThemeBtn.addEventListener('click', () => {
+      const isDay = document.body.classList.toggle('day-theme');
+      els.dayThemeBtn.classList.toggle('on', isDay);
+      els.dayThemeBtn.textContent = isDay ? 'Tema: Gündüz' : 'Tema: Gece';
     });
 
     els.calibrateBtn.addEventListener('click', () => {
@@ -1947,8 +2026,10 @@
             currentHeadingDeg = heading;
             const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
             const d = Math.round(heading) % 360;
+            const card = dirs[Math.round(d / 45) % 8];
             els.compassValue.textContent = d + '°';
-            els.compassCard.textContent = dirs[Math.round(d / 45) % 8];
+            els.compassCard.textContent = card;
+            els.rideHeadingPill.textContent = card + ' ' + d + '°';
             updateRelativeWind();
           }
         });
