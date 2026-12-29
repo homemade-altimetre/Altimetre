@@ -225,11 +225,29 @@
     }
     .fav-chip .fav-del { color: var(--red); font-weight: 800; padding-left: 2px; }
 
+    .section-head {
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.9px; color: var(--muted); padding: 4px 2px 0 2px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .section-link { color: var(--emerald); font-size: 0.68rem; font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; background: none; border: none; }
+
     .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
     .log-item { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 13px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 8px; }
+    .log-item.col { flex-direction: column; align-items: stretch; gap: 8px; }
     .log-main { display: flex; flex-direction: column; gap: 2px; flex: 1; }
     .log-title { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .log-meta { font-size: 0.69rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .ride-act-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .ride-act-btn {
+      background: rgba(255, 255, 255, 0.05); color: var(--text);
+      border: 1px solid var(--glass-border-subtle); border-radius: 8px;
+      padding: 6px 4px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+    }
+    .ride-act-btn.track { background: var(--emerald-dim); color: var(--emerald); border-color: rgba(52, 211, 153, 0.28); }
+    .ride-act-btn.card { background: rgba(56, 189, 248, 0.14); color: var(--sky); border-color: rgba(56, 189, 248, 0.28); }
+    .ride-act-btn.del { background: rgba(248, 113, 113, 0.12); color: var(--red); border-color: rgba(248, 113, 113, 0.25); }
+
     .log-del { background: rgba(248, 113, 113, 0.12); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.25); border-radius: 8px; padding: 6px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
     .risk-tag { font-size: 0.62rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
     .risk-ice { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
@@ -527,6 +545,14 @@
         <button class="action-btn btn-secondary" id="exportGpxBtn">Rota İndir (.GPX)</button>
         <button class="action-btn btn-danger" id="clearLogsBtn">Kayıtları Temizle</button>
       </div>
+
+      <div class="section-head">
+        <span>Sürüş Geçmişi</span>
+        <button class="section-link" id="resetPreviewTrackBtn" style="display:none;" type="button">Canlı İze Dön</button>
+      </div>
+      <div class="log-list" id="rideHistoryList"><div class="empty-state">Henüz tamamlanmış bir sürüş kaydı yok.</div></div>
+
+      <div class="section-head"><span>Kaydedilen Noktalar</span></div>
       <div class="log-list" id="logList"><div class="empty-state">Henüz kaydedilmiş bir geçit veya nokta yok.</div></div>
     </section>
 
@@ -588,6 +614,7 @@
       iceAlertCockpit: getEl('iceAlertCockpit'), iceAlertWeather: getEl('iceAlertWeather'),
       fogAlertCockpit: getEl('fogAlertCockpit'), fogAlertWeather: getEl('fogAlertWeather'),
       weatherAlert: getEl('weatherAlert'), lastApiBtn: getEl('lastApiBtn'),
+      rideHistoryList: getEl('rideHistoryList'), resetPreviewTrackBtn: getEl('resetPreviewTrackBtn'),
       logList: getEl('logList'), errorMsg: getEl('errorMsg'),
       wakeLockBtn: getEl('wakeLockBtn'), rideModeBtn: getEl('rideModeBtn'),
       calibrateBtn: getEl('calibrateBtn'), resetSessionBtn: getEl('resetSessionBtn'),
@@ -646,6 +673,8 @@
     }
 
     let map = null, userMarker = null, logMarkers = [];
+    let liveTrackLayer = null, previewTrackLayer = null;
+
     function initMap(lat, lon) {
       if (typeof L === 'undefined') return;
       if (!map) {
@@ -658,6 +687,22 @@
         userMarker.setLatLng([lat, lon]);
       }
       refreshMapPins();
+      updateLiveTrackLayer();
+    }
+
+    function updateLiveTrackLayer() {
+      if (!map || typeof L === 'undefined') return;
+      if (previewTrackLayer) return; // Geçmiş iz önizlenirken canlı izi gizle
+      if (trackPoints.length < 2) {
+        if (liveTrackLayer) { map.removeLayer(liveTrackLayer); liveTrackLayer = null; }
+        return;
+      }
+      const latLngs = trackPoints.map(p => [p.lat, p.lon]);
+      if (!liveTrackLayer) {
+        liveTrackLayer = L.polyline(latLngs, { color: '#34d399', weight: 4, opacity: 0.9 }).addTo(map);
+      } else {
+        liveTrackLayer.setLatLngs(latLngs);
+      }
     }
 
     function refreshMapPins() {
@@ -761,6 +806,9 @@
     let savedLogs = [];
     try { savedLogs = JSON.parse(localStorage.getItem('altimetre_logs') || '[]'); } catch (e) { savedLogs = []; }
 
+    let rideHistory = [];
+    try { rideHistory = JSON.parse(localStorage.getItem('altimetre_rides') || '[]'); } catch (e) { rideHistory = []; }
+
     function formatDuration(ms) {
       const totalSec = Math.floor(ms / 1000);
       const h = Math.floor(totalSec / 3600);
@@ -773,6 +821,115 @@
     function getCurrentElapsedMs() {
       return recState === 'recording' && recStartTs ? elapsedMs + (Date.now() - recStartTs) : elapsedMs;
     }
+
+    function downsampleTrack(pts, maxLen) {
+      if (pts.length <= maxLen) return pts.slice();
+      const out = [];
+      for (let i = 0; i < maxLen; i++) {
+        const idx = Math.round((i / (maxLen - 1)) * (pts.length - 1));
+        out.push(pts[idx]);
+      }
+      return out;
+    }
+
+    function saveRideToHistory(durMs, distKm, avgSpd) {
+      const ride = {
+        id: Date.now(),
+        date: new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        durationMs: durMs,
+        distKm: Math.round(distKm * 10) / 10,
+        maxAlt: maxAltitude !== null ? maxAltitude : (currentAlt !== null ? currentAlt : null),
+        minAlt: minAltitude,
+        avgSpd: avgSpd,
+        gain: Math.round(totalGain),
+        loss: Math.round(totalLoss),
+        minChill: minRideChill !== null ? Math.round(minRideChill * 10) / 10 : null,
+        altHistory: downsampleTrack(altHistory, MAX_SPARK),
+        track: downsampleTrack(trackPoints, 300),
+        tempC: currentTempC,
+        qnh: lastQnh,
+        lastLat: lastLat,
+        lastLon: lastLon
+      };
+      rideHistory.unshift(ride);
+      if (rideHistory.length > 20) rideHistory.pop();
+      try {
+        localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory));
+      } catch (e) {
+        // Hafıza doluysa en eski kaydı silip tekrar dene
+        if (rideHistory.length > 1) {
+          rideHistory.pop();
+          try { localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory)); } catch (err) {}
+        }
+      }
+      renderRideHistory();
+    }
+
+    function renderRideHistory() {
+      if (!rideHistory.length) {
+        els.rideHistoryList.innerHTML = '<div class="empty-state">Henüz tamamlanmış bir sürüş kaydı yok.</div>';
+        return;
+      }
+      els.rideHistoryList.innerHTML = rideHistory.map((r, i) =>
+        '<div class="log-item col">'
+        + '<div class="log-main">'
+        + '<div class="log-title">' + r.date + ' • ' + r.distKm.toFixed(1) + ' km</div>'
+        + '<div class="log-meta">' + formatDuration(r.durationMs)
+        + ' • Maks: ' + (r.maxAlt !== null ? r.maxAlt + ' m' : '--')
+        + ' • +' + r.gain + '/-' + r.loss + ' m'
+        + ' • Ort: ' + r.avgSpd + ' km/s</div>'
+        + '</div>'
+        + '<div class="ride-act-row">'
+        + '<button class="ride-act-btn track" onclick="showRideOnMap(' + i + ')">İz</button>'
+        + '<button class="ride-act-btn card" onclick="downloadRideCard(' + i + ')">Kart</button>'
+        + '<button class="ride-act-btn" onclick="exportRideGpx(' + i + ')">GPX</button>'
+        + '<button class="ride-act-btn del" onclick="deleteRide(' + i + ')">Sil</button>'
+        + '</div>'
+        + '</div>'
+      ).join('');
+    }
+
+    window.showRideOnMap = (idx) => {
+      const r = rideHistory[idx];
+      if (!r || !r.track || r.track.length < 2) {
+        els.errorMsg.textContent = 'Bu sürüşte haritada gösterilecek yeterli GPS izi yok.';
+        return;
+      }
+      els.errorMsg.textContent = '';
+      if (typeof L === 'undefined') return;
+      if (!map) {
+        initMap(r.track[0].lat, r.track[0].lon);
+      }
+      if (liveTrackLayer) { map.removeLayer(liveTrackLayer); liveTrackLayer = null; }
+      if (previewTrackLayer) { map.removeLayer(previewTrackLayer); previewTrackLayer = null; }
+      const latLngs = r.track.map(p => [p.lat, p.lon]);
+      previewTrackLayer = L.polyline(latLngs, { color: '#38bdf8', weight: 4.5, opacity: 0.95 }).addTo(map);
+      map.fitBounds(previewTrackLayer.getBounds(), { padding: [22, 22] });
+      els.resetPreviewTrackBtn.style.display = 'inline-block';
+      getEl('logMapBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    els.resetPreviewTrackBtn.addEventListener('click', () => {
+      if (previewTrackLayer && map) { map.removeLayer(previewTrackLayer); previewTrackLayer = null; }
+      els.resetPreviewTrackBtn.style.display = 'none';
+      updateLiveTrackLayer();
+    });
+
+    window.downloadRideCard = (idx) => {
+      const r = rideHistory[idx];
+      if (r) downloadSummaryCard(r);
+    };
+
+    window.exportRideGpx = (idx) => {
+      const r = rideHistory[idx];
+      if (r) exportGpx(r.track, 'altimetre-surus-' + (r.id || 'kayit') + '.gpx');
+    };
+
+    window.deleteRide = (idx) => {
+      rideHistory.splice(idx, 1);
+      localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory));
+      renderRideHistory();
+    };
 
     function updateRecUI() {
       els.recBar.classList.remove('recording', 'paused');
@@ -808,6 +965,7 @@
       els.distValue.textContent = '0.0'; els.gradeValue.textContent = '0.0'; els.rideGradeVal.textContent = '0%';
       els.recTimer.textContent = '00:00:00';
       updateSparkline();
+      updateLiveTrackLayer();
     }
 
     async function enableWakeLockAuto() {
@@ -820,6 +978,7 @@
     }
 
     els.startRecBtn.addEventListener('click', () => {
+      if (previewTrackLayer && map) { map.removeLayer(previewTrackLayer); previewTrackLayer = null; els.resetPreviewTrackBtn.style.display = 'none'; }
       resetSessionData();
       recState = 'recording';
       recStartTs = Date.now();
@@ -830,6 +989,7 @@
         altHistory.push(currentAlt);
         trackPoints.push({ lat: lastLat, lon: lastLon, ele: currentAlt, time: new Date().toISOString() });
         updateSparkline();
+        updateLiveTrackLayer();
       }
       if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(() => {
@@ -855,9 +1015,7 @@
     });
 
     els.stopRecBtn.addEventListener('click', () => {
-      if (recState === 'recording' && recStartTs) {
-        elapsedMs += Date.now() - recStartTs;
-      }
+      if (recState === 'recording' && recStartTs) elapsedMs += Date.now() - recStartTs;
       recStartTs = null;
       recState = 'idle';
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
@@ -866,6 +1024,8 @@
       const distKm = totalDistanceM / 1000;
       const hours = elapsedMs / 3600000;
       const avgSpd = hours > 0.001 ? Math.round(distKm / hours) : 0;
+
+      saveRideToHistory(elapsedMs, distKm, avgSpd);
 
       els.sumDur.textContent = formatDuration(elapsedMs);
       els.sumDist.textContent = distKm.toFixed(1) + ' km';
@@ -1282,7 +1442,6 @@
         currentAlt = adjAlt;
         els.altValue.textContent = adjAlt;
 
-        // Kayıt aktifken oturum istatistiklerini topla
         if (recState === 'recording') {
           if (maxAltitude === null || adjAlt > maxAltitude) { maxAltitude = adjAlt; els.maxAltValue.textContent = maxAltitude; }
           if (minAltitude === null || adjAlt < minAltitude) { minAltitude = adjAlt; els.minAltValue.textContent = minAltitude; }
@@ -1310,6 +1469,7 @@
           if (altHistory.length > MAX_SPARK) altHistory.shift();
           updateSparkline();
           trackPoints.push({ lat: c.latitude, lon: c.longitude, ele: adjAlt, time: new Date().toISOString() });
+          updateLiveTrackLayer();
         }
       }
 
@@ -1338,11 +1498,22 @@
       els.errorMsg.textContent = err.code === 1 ? 'Konum izni reddedildi.' : (err.code === 2 ? 'GPS sinyali alınamıyor.' : 'Konum zaman aşımı.');
     }
 
-    function downloadSummaryCard() {
-      const durMs = getCurrentElapsedMs();
-      const distKm = totalDistanceM / 1000;
+    function downloadSummaryCard(rideObj) {
+      const isHist = !!rideObj;
+      const durMs = isHist ? rideObj.durationMs : getCurrentElapsedMs();
+      const distKm = isHist ? rideObj.distKm : (totalDistanceM / 1000);
       const hours = durMs / 3600000;
-      const avgSpd = hours > 0.001 ? Math.round(distKm / hours) : 0;
+      const avgSpd = isHist ? rideObj.avgSpd : (hours > 0.001 ? Math.round(distKm / hours) : 0);
+      const maxA = isHist ? rideObj.maxAlt : (maxAltitude !== null ? maxAltitude : currentAlt);
+      const gVal = isHist ? rideObj.gain : Math.round(totalGain);
+      const lVal = isHist ? rideObj.loss : Math.round(totalLoss);
+      const minCh = isHist ? rideObj.minChill : minRideChill;
+      const histArr = isHist ? (rideObj.altHistory || []) : altHistory;
+      const dateStr = isHist ? rideObj.date : new Date().toLocaleDateString('tr-TR');
+      const latVal = isHist ? rideObj.lastLat : lastLat;
+      const lonVal = isHist ? rideObj.lastLon : lastLon;
+      const tempVal = isHist ? rideObj.tempC : currentTempC;
+      const qnhVal = isHist ? rideObj.qnh : lastQnh;
 
       const canvas = document.createElement('canvas');
       canvas.width = 1080; canvas.height = 1920;
@@ -1359,20 +1530,20 @@
       }
 
       ctx.fillStyle = '#34d399'; ctx.font = 'bold 42px -apple-system, sans-serif'; ctx.fillText('OUTDOOR ALTİMETRE', 90, 170);
-      ctx.fillStyle = '#86a39a'; ctx.font = '500 32px -apple-system, sans-serif'; ctx.fillText('SÜRÜŞ ÖZETİ  •  ' + new Date().toLocaleDateString('tr-TR'), 90, 225);
+      ctx.fillStyle = '#86a39a'; ctx.font = '500 32px -apple-system, sans-serif'; ctx.fillText('SÜRÜŞ ÖZETİ  •  ' + dateStr, 90, 225);
       ctx.fillStyle = '#86a39a'; ctx.font = '600 30px -apple-system, sans-serif'; ctx.fillText('MAKSİMUM RAKIM', 90, 405);
       ctx.fillStyle = '#ffffff'; ctx.font = '800 170px -apple-system, sans-serif';
-      ctx.fillText((maxAltitude !== null ? maxAltitude : (currentAlt !== null ? currentAlt : '--')) + ' m', 90, 575);
+      ctx.fillText((maxA !== null && maxA !== undefined ? maxA : '--') + ' m', 90, 575);
 
       ctx.fillStyle = 'rgba(19, 31, 28, 0.85)'; ctx.strokeStyle = 'rgba(52, 211, 153, 0.28)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(90, 645, 900, 280, 32); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#86a39a'; ctx.font = '600 26px -apple-system, sans-serif'; ctx.fillText('İRTİFA PROFİLİ', 135, 700);
 
-      if (altHistory.length >= 2) {
-        const minV = Math.min.apply(null, altHistory), maxV = Math.max.apply(null, altHistory), rng = Math.max(maxV - minV, 5);
+      if (histArr.length >= 2) {
+        const minV = Math.min.apply(null, histArr), maxV = Math.max.apply(null, histArr), rng = Math.max(maxV - minV, 5);
         ctx.beginPath(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 6;
-        altHistory.forEach((val, idx) => {
-          const x = 135 + (idx / (altHistory.length - 1)) * 810, y = 885 - ((val - minV) / rng) * 145;
+        histArr.forEach((val, idx) => {
+          const x = 135 + (idx / (histArr.length - 1)) * 810, y = 885 - ((val - minV) / rng) * 145;
           if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
@@ -1383,10 +1554,10 @@
       const cards = [
         { label: 'MESAFE', val: distKm.toFixed(1) + ' km', color: '#f0fdf4' },
         { label: 'SÜRÜŞ SÜRESİ', val: formatDuration(durMs), color: '#f0fdf4' },
-        { label: 'TOPLAM TIRMANIŞ', val: '+' + Math.round(totalGain) + ' m', color: '#34d399' },
-        { label: 'TOPLAM İNİŞ', val: '-' + Math.round(totalLoss) + ' m', color: '#f59e0b' },
+        { label: 'TOPLAM TIRMANIŞ', val: '+' + gVal + ' m', color: '#34d399' },
+        { label: 'TOPLAM İNİŞ', val: '-' + lVal + ' m', color: '#f59e0b' },
         { label: 'ORTALAMA HIZ', val: avgSpd + ' km/s', color: '#34d399' },
-        { label: 'EN DÜŞÜK HİSSEDİLEN', val: (minRideChill !== null ? minRideChill.toFixed(1) : '--') + ' °C', color: '#38bdf8' }
+        { label: 'EN DÜŞÜK HİSSEDİLEN', val: (minCh !== null && minCh !== undefined ? minCh.toFixed(1) : '--') + ' °C', color: '#38bdf8' }
       ];
       cards.forEach((item, i) => {
         const col = i % 2, row = Math.floor(i / 2), x = 90 + col * 465, y = 965 + row * 215;
@@ -1396,13 +1567,13 @@
         ctx.fillStyle = item.color; ctx.font = '800 54px -apple-system, sans-serif'; ctx.fillText(item.val, x + 34, y + 135);
       });
 
-      if (lastLat !== null && lastLon !== null) {
+      if (latVal !== null && lonVal !== null && latVal !== undefined) {
         ctx.fillStyle = '#86a39a'; ctx.font = '500 28px -apple-system, sans-serif';
-        ctx.fillText('Son Konum: ' + lastLat.toFixed(4) + ', ' + lastLon.toFixed(4), 90, 1665);
+        ctx.fillText('Son Konum: ' + latVal.toFixed(4) + ', ' + lonVal.toFixed(4), 90, 1665);
       }
-      if (currentTempC !== null) {
+      if (tempVal !== null && tempVal !== undefined) {
         ctx.fillStyle = '#86a39a'; ctx.font = '500 28px -apple-system, sans-serif';
-        ctx.fillText('Hava: ' + currentTempC.toFixed(1) + '°C  •  QNH: ' + (lastQnh || '--') + ' hPa', 90, 1715);
+        ctx.fillText('Hava: ' + tempVal.toFixed(1) + '°C  •  QNH: ' + (qnhVal || '--') + ' hPa', 90, 1715);
       }
       ctx.fillStyle = 'rgba(52, 211, 153, 0.7)'; ctx.font = '600 26px -apple-system, sans-serif';
       ctx.fillText('kayraduzdizen-afk.github.io/Altimetre', 90, 1825);
@@ -1411,13 +1582,14 @@
       const a = document.createElement('a'); a.href = url; a.download = 'altimetre-ozet-' + new Date().toISOString().slice(0, 10) + '.png'; a.click();
     }
 
-    function exportGpx() {
-      if (trackPoints.length < 2) { els.errorMsg.textContent = 'GPX için en az 2 kayıtlı nokta gerekli (önce sürüşü başlat).'; return; }
-      const trkpts = trackPoints.map(p => '      <trkpt lat="' + p.lat + '" lon="' + p.lon + '"><ele>' + p.ele + '</ele><time>' + p.time + '</time></trkpt>').join('\n');
+    function exportGpx(pointsOverride, filenameOverride) {
+      const pts = pointsOverride || trackPoints;
+      if (!pts || pts.length < 2) { els.errorMsg.textContent = 'GPX için en az 2 kayıtlı nokta gerekli.'; return; }
+      const trkpts = pts.map(p => '      <trkpt lat="' + p.lat + '" lon="' + p.lon + '"><ele>' + p.ele + '</ele><time>' + p.time + '</time></trkpt>').join('\n');
       const gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Outdoor Altimetre"><trk><name>Rota</name><trkseg>\n' + trkpts + '\n</trkseg></trk></gpx>';
       const blob = new Blob([gpx], { type: 'application/gpx+xml' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'altimetre-rota.gpx'; a.click(); URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = url; a.download = filenameOverride || 'altimetre-rota.gpx'; a.click(); URL.revokeObjectURL(url);
     }
 
     els.wakeLockBtn.addEventListener('click', async () => {
@@ -1474,13 +1646,14 @@
       renderLogs(); els.errorMsg.textContent = '';
     });
 
-    els.shareCardBtn.addEventListener('click', downloadSummaryCard);
+    els.shareCardBtn.addEventListener('click', () => { downloadSummaryCard(); });
     els.clearLogsBtn.addEventListener('click', () => { savedLogs = []; localStorage.removeItem('altimetre_logs'); renderLogs(); });
-    els.exportGpxBtn.addEventListener('click', exportGpx);
+    els.exportGpxBtn.addEventListener('click', () => { exportGpx(); });
 
     setInterval(updateSunCountdown, 60000);
     updateRecUI();
     renderFavRoutes();
+    renderRideHistory();
     renderLogs();
     if ('geolocation' in navigator) {
       setStatus('', 'Aranıyor...');
