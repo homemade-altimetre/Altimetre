@@ -47,9 +47,10 @@
 
     body.ride-mode { background: #000000 !important; }
     body.ride-mode .topo-bg, body.ride-mode .hide-in-ride { display: none !important; }
-    body.ride-mode .hero-card { background: #060a09; border-color: rgba(52, 211, 153, 0.35); padding: 36px 20px; }
-    body.ride-mode .altitude-value { font-size: 6.2rem; }
+    body.ride-mode .hero-card { background: #060a09; border-color: rgba(52, 211, 153, 0.35); padding: 34px 20px; }
+    body.ride-mode .altitude-value { font-size: 6rem; }
     body.ride-mode .ride-speed-box { display: flex !important; }
+    body.ride-mode .ride-extra-box { display: flex !important; }
 
     .topo-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.2; }
     .container { position: relative; z-index: 1; width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 11px; flex: 1; }
@@ -83,6 +84,18 @@
     .ride-speed-box { display: none; justify-content: space-around; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(52, 211, 153, 0.2); }
     .ride-stat-val { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--emerald); }
     .ride-stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    .ride-extra-box {
+      display: none; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ride-pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--sky);
+    }
+    .ride-pill.warn {
+      background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fde68a;
+    }
 
     .accuracy-row { display: flex; justify-content: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 500; font-variant-numeric: tabular-nums; background: var(--emerald-dim); border: 1px solid rgba(52, 211, 153, 0.24); color: var(--emerald); }
@@ -129,12 +142,18 @@
     #routeMap { height: 215px; }
 
     .map-box { position: relative; }
-    .map-fs-btn {
+    .map-ctrl-group {
       position: absolute; top: 10px; right: 10px; z-index: 1001;
+      display: flex; gap: 6px;
+    }
+    .map-ctrl-btn {
       background: rgba(10, 18, 16, 0.88); color: var(--emerald);
       border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 10px;
-      padding: 7px 11px; font-size: 0.78rem; font-weight: 700;
+      padding: 6px 10px; font-size: 0.74rem; font-weight: 700;
       cursor: pointer; backdrop-filter: blur(8px);
+    }
+    .map-ctrl-btn.active {
+      background: var(--emerald); color: #052016;
     }
     .map-box.fullscreen {
       position: fixed !important; inset: 0 !important; z-index: 9999 !important;
@@ -145,13 +164,19 @@
       height: 100dvh !important; width: 100vw !important;
       border-radius: 0 !important; border: none !important;
     }
-    .map-box.fullscreen .map-fs-btn {
+    .map-box.fullscreen .map-ctrl-group {
       top: calc(env(safe-area-inset-top, 12px) + 12px);
-      right: 12px; padding: 9px 14px; font-size: 0.85rem;
+      right: 12px;
+    }
+    .map-box.fullscreen .map-ctrl-btn {
+      padding: 9px 13px; font-size: 0.82rem;
       background: rgba(10, 18, 16, 0.94); color: var(--text);
     }
+    .map-box.fullscreen .map-ctrl-btn.active {
+      background: var(--emerald); color: #052016;
+    }
 
-    /* Rota Planlama Inputları */
+    /* Rota Planlama Inputları & Saat Seçici */
     .route-inputs { display: flex; flex-direction: column; gap: 8px; }
     .input-row { display: flex; gap: 6px; }
     .text-input {
@@ -163,8 +188,25 @@
     .text-input:focus { border-color: var(--emerald); }
     .mini-btn {
       background: var(--glass); color: var(--emerald); border: 1px solid var(--glass-border);
-      border-radius: 11px; padding: 0 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      border-radius: 11px; padding: 0 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
+
+    .time-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .time-chip {
+      background: var(--glass); color: var(--muted); border: 1px solid var(--glass-border-subtle);
+      border-radius: 10px; padding: 7px 4px; font-size: 0.7rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .time-chip.active {
+      background: var(--emerald-dim); color: var(--emerald); border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .fav-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .fav-chip {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #bae6fd; border-radius: 999px; padding: 5px 10px; font-size: 0.7rem; font-weight: 600; cursor: pointer;
+    }
+    .fav-chip .fav-del { color: var(--red); font-weight: 800; padding-left: 2px; }
 
     .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
     .log-item { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 13px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 8px; }
@@ -251,6 +293,11 @@
           <div><div class="ride-stat-val" id="rideGradeVal">0%</div><div class="ride-stat-lbl">Eğim</div></div>
         </div>
 
+        <div class="ride-extra-box">
+          <div class="ride-pill">Hissedilen: <span id="rideChillPill">--</span>°C</div>
+          <div class="ride-pill warn" id="rideAlertPill" style="display:none;"></div>
+        </div>
+
         <div class="accuracy-row hide-in-ride">
           <div class="badge">Doğruluk: <strong id="accValue">--</strong></div>
           <div class="badge secondary">Ref (DEM): <strong id="demAltValue">-- m</strong></div>
@@ -326,6 +373,12 @@
           </div>
         </div>
 
+        <div class="card card-full">
+          <div class="card-label"><span>Sürüşe Göre Rüzgar Etkisi</span></div>
+          <div class="card-value" style="font-size:1.12rem;" id="relativeWindVal">Yön verisi bekleniyor</div>
+          <div class="card-sub" id="relativeWindSub">Hareket ettiğinde GPS yönün ile rüzgar yönü karşılaştırılır</div>
+        </div>
+
         <div class="card"><div class="card-label"><span>Deniz Sev. (QNH)</span><span id="pressTrend"></span></div><div class="card-value"><span id="qnhValue">--</span> <small>hPa</small></div><div class="card-sub">Bulut: %<span id="cloudValue">--</span> • Yağış: <span id="precipValue">--</span> mm</div></div>
         <div class="card"><div class="card-label"><span>Yüzey Basıncı</span></div><div class="card-value"><span id="surfacePressValue">--</span> <small>hPa</small></div><div class="card-sub">Yerel basınç</div></div>
 
@@ -353,18 +406,49 @@
         </div>
         <div class="input-row">
           <input class="text-input" id="routeEndInput" type="text" placeholder="Varış (ör. Sarıcakaya)" value="Sarıcakaya" />
+          <button class="mini-btn" id="saveFavRouteBtn" title="Rotayı Favorilere Ekle">☆ Kaydet</button>
         </div>
+
+        <div class="time-chips" id="routeTimeChips">
+          <button class="time-chip active" data-offset="now">Şimdi</button>
+          <button class="time-chip" data-offset="2h">+2 Saat</button>
+          <button class="time-chip" data-offset="4h">+4 Saat</button>
+          <button class="time-chip" data-offset="tomorrow08">Yarın 08:00</button>
+        </div>
+
         <div class="actions">
           <button class="action-btn btn-primary" id="calcRouteBtn">Rotayı Analiz Et</button>
           <button class="action-btn btn-sky" id="presetSaricakayaBtn">Eskişehir → Sarıcakaya</button>
         </div>
+
+        <div class="fav-bar" id="favRoutesBar"></div>
       </div>
 
       <div class="map-box" id="routeMapBox">
-        <button class="map-fs-btn" type="button" onclick="toggleMapFullscreen('routeMapBox', routeMap, this)">⛶ Büyüt</button>
+        <div class="map-ctrl-group">
+          <button class="map-ctrl-btn" id="routeTopoBtn" type="button" onclick="toggleMapLayer('route')">Topo</button>
+          <button class="map-ctrl-btn" type="button" onclick="toggleMapFullscreen('routeMapBox', routeMap, this)">⛶ Büyüt</button>
+        </div>
         <div id="routeMap"></div>
       </div>
       <div class="helper-note">İpucu: Haritaya dokunarak varış noktasını doğrudan seçebilirsin.</div>
+
+      <div class="card" id="routeChartCard" style="display:none;">
+        <div class="chart-header" style="margin-bottom:6px;">
+          <span>Rota İrtifa Profili</span>
+          <span id="rtChartRange">--</span>
+        </div>
+        <svg class="sparkline" viewBox="0 0 360 64" style="height:64px;" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="rtAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path id="rtSparkArea" fill="url(#rtAreaGrad)" d=""/>
+          <path id="rtSparkLine" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d=""/>
+        </svg>
+      </div>
 
       <div class="grid" id="routeSummaryGrid" style="display:none;">
         <div class="card"><div class="card-label"><span>Mesafe / Süre</span></div><div class="card-value" style="font-size:1.15rem;"><span id="rtDist">--</span> <small>km</small></div><div class="card-sub" id="rtDur">Tahmini: --</div></div>
@@ -379,7 +463,10 @@
     <!-- KAYIT & HARİTA -->
     <section class="tab-panel" id="tab-logs">
       <div class="map-box" id="logMapBox">
-        <button class="map-fs-btn" type="button" onclick="toggleMapFullscreen('logMapBox', map, this)">⛶ Büyüt</button>
+        <div class="map-ctrl-group">
+          <button class="map-ctrl-btn" id="logTopoBtn" type="button" onclick="toggleMapLayer('log')">Topo</button>
+          <button class="map-ctrl-btn" type="button" onclick="toggleMapFullscreen('logMapBox', map, this)">⛶ Büyüt</button>
+        </div>
         <div id="map"></div>
       </div>
       <div class="actions">
@@ -417,9 +504,11 @@
       sparkLine: getEl('sparkLine'), sparkArea: getEl('sparkArea'),
       chartRange: getEl('chartRange'), tempValue: getEl('tempValue'),
       feelsValue: getEl('feelsValue'), rideChillValue: getEl('rideChillValue'),
-      rideChillSub: getEl('rideChillSub'), dewPointValue: getEl('dewPointValue'),
+      rideChillSub: getEl('rideChillSub'), rideChillPill: getEl('rideChillPill'),
+      rideAlertPill: getEl('rideAlertPill'), dewPointValue: getEl('dewPointValue'),
       humidityValue: getEl('humidityValue'), windSpeedValue: getEl('windSpeedValue'),
       windDirValue: getEl('windDirValue'), windArrow: getEl('windArrow'),
+      relativeWindVal: getEl('relativeWindVal'), relativeWindSub: getEl('relativeWindSub'),
       cloudValue: getEl('cloudValue'), precipValue: getEl('precipValue'),
       qnhValue: getEl('qnhValue'), surfacePressValue: getEl('surfacePressValue'),
       pressTrend: getEl('pressTrend'), sunCountdown: getEl('sunCountdown'),
@@ -434,12 +523,23 @@
       shareCardBtn: getEl('shareCardBtn'), exportGpxBtn: getEl('exportGpxBtn'),
       clearLogsBtn: getEl('clearLogsBtn'),
       routeStartInput: getEl('routeStartInput'), routeEndInput: getEl('routeEndInput'),
-      useCurrentLocBtn: getEl('useCurrentLocBtn'), calcRouteBtn: getEl('calcRouteBtn'),
-      presetSaricakayaBtn: getEl('presetSaricakayaBtn'),
+      useCurrentLocBtn: getEl('useCurrentLocBtn'), saveFavRouteBtn: getEl('saveFavRouteBtn'),
+      calcRouteBtn: getEl('calcRouteBtn'), presetSaricakayaBtn: getEl('presetSaricakayaBtn'),
+      favRoutesBar: getEl('favRoutesBar'), routeChartCard: getEl('routeChartCard'),
+      rtChartRange: getEl('rtChartRange'), rtSparkLine: getEl('rtSparkLine'), rtSparkArea: getEl('rtSparkArea'),
       routeSummaryGrid: getEl('routeSummaryGrid'), rtDist: getEl('rtDist'),
       rtDur: getEl('rtDur'), rtElevRange: getEl('rtElevRange'), rtMinFeels: getEl('rtMinFeels'),
       routePointsList: getEl('routePointsList')
     };
+
+    const OSM_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const TOPO_URL = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
+
+    function createTileLayer(isTopo) {
+      return isTopo
+        ? L.tileLayer(TOPO_URL, { maxZoom: 17, attribution: '&copy; OpenTopoMap' })
+        : L.tileLayer(OSM_URL, { maxZoom: 18, attribution: '&copy; OSM' });
+    }
 
     // Tam Ekran Harita Geçişi
     function toggleMapFullscreen(boxId, leafletMap, btn) {
@@ -448,8 +548,26 @@
       const isFull = box.classList.toggle('fullscreen');
       btn.textContent = isFull ? '✕ Kapat' : '⛶ Büyüt';
       document.body.style.overflow = isFull ? 'hidden' : '';
-      if (leafletMap) {
-        setTimeout(() => { leafletMap.invalidateSize(); }, 180);
+      if (leafletMap) setTimeout(() => { leafletMap.invalidateSize(); }, 180);
+    }
+
+    // Katman Değiştirme (Standart / Topografik)
+    let logIsTopo = false, routeIsTopo = false;
+    let logTileLayer = null, routeTileLayer = null;
+
+    function toggleMapLayer(which) {
+      if (which === 'log' && map) {
+        logIsTopo = !logIsTopo;
+        if (logTileLayer) map.removeLayer(logTileLayer);
+        logTileLayer = createTileLayer(logIsTopo).addTo(map);
+        logTileLayer.bringToBack();
+        getEl('logTopoBtn').classList.toggle('active', logIsTopo);
+      } else if (which === 'route' && routeMap) {
+        routeIsTopo = !routeIsTopo;
+        if (routeTileLayer) routeMap.removeLayer(routeTileLayer);
+        routeTileLayer = createTileLayer(routeIsTopo).addTo(routeMap);
+        routeTileLayer.bringToBack();
+        getEl('routeTopoBtn').classList.toggle('active', routeIsTopo);
       }
     }
 
@@ -459,7 +577,7 @@
       if (typeof L === 'undefined') return;
       if (!map) {
         map = L.map('map').setView([lat, lon], 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OSM' }).addTo(map);
+        logTileLayer = createTileLayer(logIsTopo).addTo(map);
       }
       if (!userMarker) {
         userMarker = L.circleMarker([lat, lon], { radius: 7, fillColor: '#34d399', color: '#052016', weight: 2, fillOpacity: 1 }).addTo(map).bindPopup('Konumun');
@@ -482,12 +600,14 @@
     // Rota Haritası
     let routeMap = null, routeLineLayer = null, routeMarkers = [];
     let selectedStartCoord = null, selectedEndCoord = null;
+    let routeTimeOffset = 'now';
+    let lastAnalyzedRoute = null;
     const geocodeCache = {};
 
     function initRouteMap() {
       if (typeof L === 'undefined' || routeMap) return;
       routeMap = L.map('routeMap').setView([39.88, 30.56], 10);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OSM' }).addTo(routeMap);
+      routeTileLayer = createTileLayer(routeIsTopo).addTo(routeMap);
       routeMap.on('click', function (e) {
         selectedEndCoord = { lat: e.latlng.lat, lon: e.latlng.lng, label: e.latlng.lat.toFixed(4) + ', ' + e.latlng.lng.toFixed(4) };
         els.routeEndInput.value = selectedEndCoord.label;
@@ -509,8 +629,69 @@
       });
     });
 
+    // Saat Seçici
+    document.querySelectorAll('#routeTimeChips .time-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#routeTimeChips .time-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        routeTimeOffset = chip.dataset.offset;
+        if (lastAnalyzedRoute) {
+          analyzeRoute(lastAnalyzedRoute.start, lastAnalyzedRoute.end);
+        }
+      });
+    });
+
+    // Favori Rotalar
+    let favRoutes = [];
+    try { favRoutes = JSON.parse(localStorage.getItem('altimetre_fav_routes') || '[]'); } catch (e) { favRoutes = []; }
+
+    function renderFavRoutes() {
+      if (!favRoutes.length) {
+        els.favRoutesBar.innerHTML = '';
+        return;
+      }
+      els.favRoutesBar.innerHTML = favRoutes.map((r, i) =>
+        '<div class="fav-chip" onclick="loadFavRoute(' + i + ')">'
+        + '<span>' + r.name + '</span>'
+        + '<span class="fav-del" onclick="event.stopPropagation(); deleteFavRoute(' + i + ')">✕</span>'
+        + '</div>'
+      ).join('');
+    }
+
+    window.loadFavRoute = (idx) => {
+      const r = favRoutes[idx];
+      if (!r) return;
+      els.routeStartInput.value = r.start.label;
+      els.routeEndInput.value = r.end.label;
+      selectedStartCoord = r.start;
+      selectedEndCoord = r.end;
+      analyzeRoute(r.start, r.end);
+    };
+
+    window.deleteFavRoute = (idx) => {
+      favRoutes.splice(idx, 1);
+      localStorage.setItem('altimetre_fav_routes', JSON.stringify(favRoutes));
+      renderFavRoutes();
+    };
+
+    els.saveFavRouteBtn.addEventListener('click', () => {
+      if (!lastAnalyzedRoute) {
+        els.errorMsg.textContent = 'Önce bir rota analiz etmelisin.';
+        return;
+      }
+      const name = (lastAnalyzedRoute.start.label || 'Başlangıç') + ' → ' + (lastAnalyzedRoute.end.label || 'Varış');
+      if (!favRoutes.some(r => r.name === name)) {
+        favRoutes.unshift({ name, start: lastAnalyzedRoute.start, end: lastAnalyzedRoute.end });
+        if (favRoutes.length > 8) favRoutes.pop();
+        localStorage.setItem('altimetre_fav_routes', JSON.stringify(favRoutes));
+        renderFavRoutes();
+      }
+      els.errorMsg.textContent = '';
+    });
+
     let rawAlt = null, altOffset = 0, currentAlt = null, demElevation = null;
-    let currentTempC = null, currentDewPointC = null, currentWindKmh = 0, currentSpeedKmh = 0, minRideChill = null;
+    let currentTempC = null, currentDewPointC = null, currentWindKmh = 0, currentWindDirDeg = null;
+    let currentHeadingDeg = null, currentSpeedKmh = 0, minRideChill = null;
     let sunsetIso = null, sunriseIso = null;
     let maxAltitude = null, minAltitude = null, totalGain = 0, totalLoss = 0, totalDistanceM = 0;
     let lastStablePoint = null, lastLat = null, lastLon = null, lastQnh = null, lastApiFetch = 0;
@@ -538,11 +719,39 @@
       return 13.12 + 0.6215 * tempC - 11.37 * v + 0.3965 * tempC * v;
     }
 
+    function updateRelativeWind() {
+      if (currentWindDirDeg === null || currentHeadingDeg === null || currentSpeedKmh < 5) {
+        els.relativeWindVal.textContent = 'Yön verisi bekleniyor';
+        els.relativeWindSub.textContent = 'Hareket ettiğinde GPS yönün ile rüzgar yönü karşılaştırılır';
+        return;
+      }
+      // windDirDeg: rüzgarın ESTİĞİ yön (meteorolojik)
+      let rel = (currentWindDirDeg - currentHeadingDeg + 360) % 360;
+      if (rel > 180) rel -= 360; // -180..+180 (+ sağdan, - soldan)
+      const rad = rel * Math.PI / 180;
+      const headComp = Math.round(currentWindKmh * Math.cos(rad));
+      const crossComp = Math.round(currentWindKmh * Math.sin(rad));
+
+      let label = '';
+      if (Math.abs(headComp) >= Math.abs(crossComp)) {
+        label = headComp >= 0
+          ? 'Karşı rüzgar: ' + headComp + ' km/s'
+          : 'Arka rüzgar: ' + Math.abs(headComp) + ' km/s';
+      } else {
+        label = crossComp > 0
+          ? 'Sağ yan rüzgar: ' + crossComp + ' km/s'
+          : 'Sol yan rüzgar: ' + Math.abs(crossComp) + ' km/s';
+      }
+      els.relativeWindVal.textContent = label;
+      els.relativeWindSub.textContent = 'Sürüş yönü: ' + Math.round(currentHeadingDeg) + '° • Rüzgar: ' + Math.round(currentWindKmh) + ' km/s (' + degToCompass(currentWindDirDeg) + ')';
+    }
+
     function updateRideWindChill() {
       if (currentTempC === null) return;
       const effectiveWind = Math.max(currentWindKmh, currentSpeedKmh);
       const wc = calcWindChill(currentTempC, effectiveWind);
       els.rideChillValue.textContent = wc.toFixed(1);
+      els.rideChillPill.textContent = wc.toFixed(1);
       if (minRideChill === null || wc < minRideChill) minRideChill = wc;
       els.rideChillSub.textContent = currentSpeedKmh > 5
         ? currentSpeedKmh + ' km/s sürüş hızında hissedilen sıcaklık'
@@ -564,9 +773,11 @@
       els.iceAlertWeather.classList.toggle('show', iceMsg !== '');
 
       let fogMsg = '';
+      let isFog = false;
       if (currentDewPointC !== null) {
         const spread = currentTempC - currentDewPointC;
         if (spread <= 2.5) {
+          isFog = true;
           fogMsg = currentTempC <= 4
             ? 'Sis / Kırağı Riski: Çiy noktası çok yakın (fark ' + spread.toFixed(1) + '°C) — Kaygan asfalt ve düşük görüş!'
             : 'Sis / Islak Asfalt Riski: Nem yoğuşmaya yakın (fark ' + spread.toFixed(1) + '°C).';
@@ -576,6 +787,16 @@
       els.fogAlertWeather.textContent = fogMsg;
       els.fogAlertCockpit.classList.toggle('show', fogMsg !== '');
       els.fogAlertWeather.classList.toggle('show', fogMsg !== '');
+
+      if (currentTempC <= 3) {
+        els.rideAlertPill.textContent = '⚠ Buzlanma Riski';
+        els.rideAlertPill.style.display = 'inline-block';
+      } else if (isFog) {
+        els.rideAlertPill.textContent = '⚠ Sis / Islak Asfalt';
+        els.rideAlertPill.style.display = 'inline-block';
+      } else {
+        els.rideAlertPill.style.display = 'none';
+      }
     }
 
     function updateSunCountdown() {
@@ -613,6 +834,25 @@
       els.chartRange.textContent = minVal + '–' + maxVal + ' m';
     }
 
+    function updateRouteChart(elevs) {
+      const valid = elevs.filter(v => v !== null && !isNaN(v));
+      if (valid.length < 2) {
+        els.routeChartCard.style.display = 'none';
+        return;
+      }
+      const minVal = Math.min.apply(null, valid), maxVal = Math.max.apply(null, valid);
+      const range = Math.max(maxVal - minVal, 10), w = 360, h = 58, padY = 6;
+      const points = elevs.map((val, i) => {
+        const v = (val === null || isNaN(val)) ? minVal : val;
+        return ((i / (elevs.length - 1)) * w).toFixed(1) + ',' + (h - ((v - minVal) / range) * (h - padY * 2) - padY).toFixed(1);
+      });
+      const lineD = 'M ' + points.join(' L ');
+      els.rtSparkLine.setAttribute('d', lineD);
+      els.rtSparkArea.setAttribute('d', lineD + ' L ' + w + ',' + (h + 6) + ' L 0,' + (h + 6) + ' Z');
+      els.rtChartRange.textContent = minVal + ' m – ' + maxVal + ' m';
+      els.routeChartCard.style.display = 'block';
+    }
+
     function renderLogs() {
       if (!savedLogs.length) {
         els.logList.innerHTML = '<div class="empty-state">Henüz kaydedilmiş bir geçit veya nokta yok.</div>';
@@ -630,7 +870,7 @@
       renderLogs();
     };
 
-    // Rota Geocoding (Nominatim — önbellekli, manuel tetiklemeli)
+    // Rota Geocoding
     async function geocodePlace(query) {
       const q = query.trim();
       const coordMatch = q.match(/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/);
@@ -648,6 +888,22 @@
       return result;
     }
 
+    function getTargetHourIndex(hourlyTimes) {
+      if (!hourlyTimes || !hourlyTimes.length) return 0;
+      const now = new Date();
+      let target = new Date(now.getTime());
+      if (routeTimeOffset === '2h') target.setHours(now.getHours() + 2, 0, 0, 0);
+      else if (routeTimeOffset === '4h') target.setHours(now.getHours() + 4, 0, 0, 0);
+      else if (routeTimeOffset === 'tomorrow08') {
+        target.setDate(now.getDate() + 1);
+        target.setHours(8, 0, 0, 0);
+      }
+      const pad = n => String(n).padStart(2, '0');
+      const key = target.getFullYear() + '-' + pad(target.getMonth() + 1) + '-' + pad(target.getDate()) + 'T' + pad(target.getHours()) + ':00';
+      const idx = hourlyTimes.indexOf(key);
+      return idx >= 0 ? idx : 0;
+    }
+
     async function analyzeRoute(startOverride, endOverride) {
       initRouteMap();
       els.errorMsg.textContent = '';
@@ -657,6 +913,7 @@
         const start = startOverride || selectedStartCoord || await geocodePlace(els.routeStartInput.value);
         if (!startOverride && !endOverride) await new Promise(r => setTimeout(r, 1100));
         const end = endOverride || selectedEndCoord || await geocodePlace(els.routeEndInput.value);
+        lastAnalyzedRoute = { start, end };
 
         const osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + start.lon + ',' + start.lat + ';' + end.lon + ',' + end.lat + '?overview=full&geometries=geojson';
         const rRes = await fetch(osrmUrl);
@@ -692,21 +949,37 @@
 
         const lats = samples.map(s => s.lat.toFixed(4)).join(',');
         const lons = samples.map(s => s.lon.toFixed(4)).join(',');
-        const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats + '&longitude=' + lons + '&current=temperature_2m,apparent_temperature,dew_point_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation';
+        const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats + '&longitude=' + lons
+          + '&current=temperature_2m,apparent_temperature,dew_point_2m,wind_speed_10m,wind_direction_10m'
+          + '&hourly=temperature_2m,apparent_temperature,dew_point_2m,wind_speed_10m,wind_direction_10m'
+          + '&timezone=auto&forecast_days=2';
         const wRes = await fetch(wUrl);
         if (!wRes.ok) throw new Error('Rota hava verisi alınamadı');
         const wRaw = await wRes.json();
         const wList = Array.isArray(wRaw) ? wRaw : [wRaw];
 
         let minEle = Infinity, maxEle = -Infinity, minFeels = Infinity;
+        const elevArray = [];
+        const timeLabel = routeTimeOffset === 'now' ? 'Şimdi' : (routeTimeOffset === '2h' ? '+2 sa' : (routeTimeOffset === '4h' ? '+4 sa' : 'Yarın 08:00'));
+
         const rowsHtml = samples.map((s, i) => {
           const w = wList[i] || {};
-          const cur = w.current || {};
           const ele = (typeof w.elevation === 'number') ? Math.round(w.elevation) : null;
-          const temp = (typeof cur.temperature_2m === 'number') ? cur.temperature_2m : null;
-          const feels = (typeof cur.apparent_temperature === 'number') ? cur.apparent_temperature : null;
-          const dew = (typeof cur.dew_point_2m === 'number') ? cur.dew_point_2m : null;
-          const wind = (typeof cur.wind_speed_10m === 'number') ? Math.round(cur.wind_speed_10m) : '--';
+          elevArray.push(ele);
+
+          let temp = null, feels = null, dew = null, wind = '--';
+          if (routeTimeOffset === 'now' && w.current) {
+            temp = (typeof w.current.temperature_2m === 'number') ? w.current.temperature_2m : null;
+            feels = (typeof w.current.apparent_temperature === 'number') ? w.current.apparent_temperature : null;
+            dew = (typeof w.current.dew_point_2m === 'number') ? w.current.dew_point_2m : null;
+            wind = (typeof w.current.wind_speed_10m === 'number') ? Math.round(w.current.wind_speed_10m) : '--';
+          } else if (w.hourly && w.hourly.time) {
+            const hi = getTargetHourIndex(w.hourly.time);
+            temp = (typeof w.hourly.temperature_2m[hi] === 'number') ? w.hourly.temperature_2m[hi] : null;
+            feels = (typeof w.hourly.apparent_temperature[hi] === 'number') ? w.hourly.apparent_temperature[hi] : null;
+            dew = (typeof w.hourly.dew_point_2m[hi] === 'number') ? w.hourly.dew_point_2m[hi] : null;
+            wind = (typeof w.hourly.wind_speed_10m[hi] === 'number') ? Math.round(w.hourly.wind_speed_10m[hi]) : '--';
+          }
 
           if (ele !== null) { if (ele < minEle) minEle = ele; if (ele > maxEle) maxEle = ele; }
           if (feels !== null && feels < minFeels) minFeels = feels;
@@ -719,21 +992,22 @@
             radius: (i === 0 || i === samples.length - 1) ? 7 : 5,
             fillColor: (temp !== null && temp <= 3) ? '#38bdf8' : '#34d399',
             color: '#052016', weight: 2, fillOpacity: 1
-          }).addTo(routeMap).bindPopup('<b>' + s.name + ' (' + s.km + ' km)</b><br>Rakım: ' + (ele !== null ? ele : '--') + ' m<br>Sıcaklık: ' + (temp !== null ? temp.toFixed(1) : '--') + '°C');
+          }).addTo(routeMap).bindPopup('<b>' + s.name + ' (' + s.km + ' km)</b><br>' + timeLabel + ' • Rakım: ' + (ele !== null ? ele : '--') + ' m<br>Sıcaklık: ' + (temp !== null ? temp.toFixed(1) : '--') + '°C');
           routeMarkers.push(marker);
 
           return '<div class="log-item"><div class="log-main">'
             + '<div class="log-title">' + s.km + '. km • ' + s.name + ' ' + badge + '</div>'
-            + '<div class="log-meta">Rakım: ' + (ele !== null ? ele + ' m' : '--')
+            + '<div class="log-meta">' + timeLabel + ' • Rakım: ' + (ele !== null ? ele + ' m' : '--')
             + ' • ' + (temp !== null ? temp.toFixed(1) + '°C' : '--')
             + ' (Hiss: ' + (feels !== null ? feels.toFixed(1) + '°C' : '--') + ')'
             + ' • Rüzgar: ' + wind + ' km/s</div>'
             + '</div></div>';
         }).join('');
 
+        updateRouteChart(elevArray);
         els.rtDist.textContent = totalKm.toFixed(1);
         const h = Math.floor(totalMin / 60), m = totalMin % 60;
-        els.rtDur.textContent = 'Tahmini: ' + (h > 0 ? h + ' sa ' : '') + m + ' dk';
+        els.rtDur.textContent = 'Tahmini: ' + (h > 0 ? h + ' sa ' : '') + m + ' dk (' + timeLabel + ')';
         els.rtElevRange.textContent = (minEle !== Infinity ? minEle + '–' + maxEle + ' m' : '--');
         els.rtMinFeels.textContent = (minFeels !== Infinity ? minFeels.toFixed(1) : '--');
         els.routeSummaryGrid.style.display = 'grid';
@@ -780,6 +1054,7 @@
           currentTempC = c.temperature_2m;
           currentDewPointC = (typeof c.dew_point_2m === 'number') ? c.dew_point_2m : null;
           currentWindKmh = c.wind_speed_10m;
+          currentWindDirDeg = c.wind_direction_10m;
           const newQnh = Math.round(c.pressure_msl * 10) / 10;
           if (lastQnh !== null) {
             const diff = newQnh - lastQnh;
@@ -802,6 +1077,7 @@
           els.precipValue.textContent = c.precipitation;
           els.lapseTempValue.textContent = (c.temperature_2m - 3.25).toFixed(1);
           updateRideWindChill();
+          updateRelativeWind();
           updateSafetyAlerts();
         }
         if (data.daily && data.daily.sunrise && data.daily.sunset) {
@@ -871,11 +1147,13 @@
       updateRideWindChill();
 
       if (c.heading !== null && !isNaN(c.heading)) {
+        currentHeadingDeg = c.heading;
         const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
         const d = Math.round(c.heading) % 360;
         els.compassValue.textContent = d + '°';
         els.compassCard.textContent = dirs[Math.round(d / 45) % 8];
       }
+      updateRelativeWind();
 
       if (Date.now() - lastApiFetch > 5 * 60 * 1000) fetchOpenMeteo(c.latitude, c.longitude);
     }
@@ -1021,6 +1299,7 @@
     });
 
     setInterval(updateSunCountdown, 60000);
+    renderFavRoutes();
     renderLogs();
     if ('geolocation' in navigator) {
       setStatus('', 'Aranıyor...');
@@ -1030,10 +1309,12 @@
         window.addEventListener('deviceorientation', function (e) {
           if (e.alpha !== null && e.absolute) {
             const heading = (360 - e.alpha) % 360;
+            currentHeadingDeg = heading;
             const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
             const d = Math.round(heading) % 360;
             els.compassValue.textContent = d + '°';
             els.compassCard.textContent = dirs[Math.round(d / 45) % 8];
+            updateRelativeWind();
           }
         });
       }
