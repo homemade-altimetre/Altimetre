@@ -1009,7 +1009,7 @@
       const past = (data.radar && data.radar.past) ? data.radar.past : [];
       if (!past.length) throw new Error('Güncel radar karesi bulunamadı');
       const latest = past[past.length - 1];
-      return data.host + latest.path + '/256/{z}/{x}/{y}/2/1_1.png';
+      return data.host + latest.path + '/512/{z}/{x}/{y}/2/1_1.png';
     }
 
     async function toggleRadar(which) {
@@ -1035,7 +1035,7 @@
       try {
         els.errorMsg.textContent = '';
         const tileUrl = await fetchLatestRadarUrl();
-        const layer = L.tileLayer(tileUrl, { opacity: 0.58, zIndex: 400, attribution: '&copy; RainViewer' }).addTo(targetMap);
+        const layer = L.tileLayer(tileUrl, { opacity: 0.58, zIndex: 400, maxNativeZoom: 7, maxZoom: 18, attribution: '&copy; RainViewer' }).addTo(targetMap);
         if (isLog) { logRadarLayer = layer; logRadarOn = true; }
         else { routeRadarLayer = layer; routeRadarOn = true; }
         btn.classList.add('radar-on');
