@@ -63,8 +63,8 @@
     .dot.active { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
     .dot.error { background: var(--red); }
 
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--glass); padding: 4px; border-radius: 14px; border: 1px solid var(--glass-border-subtle); }
-    .tab-btn { background: transparent; color: var(--muted); border: none; border-radius: 10px; padding: 9px 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--glass); padding: 4px; border-radius: 14px; border: 1px solid var(--glass-border-subtle); }
+    .tab-btn { background: transparent; color: var(--muted); border: none; border-radius: 10px; padding: 9px 4px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .tab-btn.active { background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.25); }
 
     .tab-panel { display: none; flex-direction: column; gap: 11px; }
@@ -85,7 +85,7 @@
     .ride-stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 
     .accuracy-row { display: flex; justify-content: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
-    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 500; font-variant-numeric: tabular-nums; background: var(--emerald-dim); border: 1px solid rgba(52, 211, 153, 0.24); color: var(--emerald); }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 500; font-variant-numeric: tabular-nums; background: var(--emerald-dim); border: 1px solid rgba(52, 211, 153, 0.24); color: var(--emerald); }
     .badge.secondary { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.25); color: var(--sky); }
     .badge.cal { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.3); color: var(--amber); }
 
@@ -125,24 +125,45 @@
     .alert-fog { background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(203, 213, 225, 0.38); color: #e2e8f0; }
     .alert-press { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
 
-    #map { width: 100%; height: 195px; border-radius: 16px; border: 1px solid var(--glass-border-subtle); background: #0d1614; z-index: 1; }
+    #map, #routeMap { width: 100%; height: 195px; border-radius: 16px; border: 1px solid var(--glass-border-subtle); background: #0d1614; z-index: 1; }
+    #routeMap { height: 215px; }
 
-    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 190px; overflow-y: auto; }
-    .log-item { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 13px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
-    .log-main { display: flex; flex-direction: column; gap: 2px; }
-    .log-title { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    /* Rota Planlama Inputları */
+    .route-inputs { display: flex; flex-direction: column; gap: 8px; }
+    .input-row { display: flex; gap: 6px; }
+    .text-input {
+      flex: 1; background: rgba(10, 18, 16, 0.85); color: var(--text);
+      border: 1px solid var(--glass-border-subtle); border-radius: 11px;
+      padding: 10px 12px; font-size: 0.82rem; outline: none;
+      user-select: text;
+    }
+    .text-input:focus { border-color: var(--emerald); }
+    .mini-btn {
+      background: var(--glass); color: var(--emerald); border: 1px solid var(--glass-border);
+      border-radius: 11px; padding: 0 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+
+    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .log-item { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 13px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 8px; }
+    .log-main { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .log-title { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .log-meta { font-size: 0.69rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     .log-del { background: rgba(248, 113, 113, 0.12); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.25); border-radius: 8px; padding: 6px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .risk-tag { font-size: 0.62rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+    .risk-ice { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
+    .risk-fog { background: rgba(203, 213, 225, 0.2); color: #f1f5f9; }
+    .risk-ok { background: var(--emerald-dim); color: var(--emerald); }
     .empty-state { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 16px 12px; background: var(--glass); border-radius: 14px; border: 1px dashed var(--glass-border-subtle); }
 
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    button.action-btn { border: none; border-radius: 13px; padding: 13px 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    button.action-btn { border: none; border-radius: 13px; padding: 12px 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--emerald); color: #052016; }
     .btn-secondary { background: var(--glass); color: var(--text); border: 1px solid var(--glass-border-subtle); }
     .btn-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
     .btn-sky { background: rgba(56, 189, 248, 0.16); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.32); }
     .btn-danger { background: rgba(248, 113, 113, 0.14); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.28); }
     .error-msg { color: var(--red); font-size: 0.76rem; text-align: center; min-height: 1.2em; word-break: break-word; }
+    .helper-note { font-size: 0.67rem; color: var(--muted); text-align: center; }
   </style>
 </head>
 <body>
@@ -174,8 +195,9 @@
 
     <div class="tabs hide-in-ride">
       <button class="tab-btn active" data-tab="cockpit">Kokpit</button>
-      <button class="tab-btn" data-tab="weather">Hava & Basınç</button>
-      <button class="tab-btn" data-tab="logs">Kayıt & Harita</button>
+      <button class="tab-btn" data-tab="weather">Hava</button>
+      <button class="tab-btn" data-tab="route">Rota</button>
+      <button class="tab-btn" data-tab="logs">Kayıt</button>
     </div>
 
     <div class="quick-toggles">
@@ -299,6 +321,35 @@
       </div>
     </section>
 
+    <!-- ROTA PLANLA -->
+    <section class="tab-panel" id="tab-route">
+      <div class="route-inputs">
+        <div class="input-row">
+          <input class="text-input" id="routeStartInput" type="text" placeholder="Başlangıç (ör. Eskişehir Merkez)" value="Eskişehir" />
+          <button class="mini-btn" id="useCurrentLocBtn" title="Mevcut Konum">GPS</button>
+        </div>
+        <div class="input-row">
+          <input class="text-input" id="routeEndInput" type="text" placeholder="Varış (ör. Sarıcakaya)" value="Sarıcakaya" />
+        </div>
+        <div class="actions">
+          <button class="action-btn btn-primary" id="calcRouteBtn">Rotayı Analiz Et</button>
+          <button class="action-btn btn-sky" id="presetSaricakayaBtn">Eskişehir → Sarıcakaya</button>
+        </div>
+      </div>
+
+      <div id="routeMap"></div>
+      <div class="helper-note">İpucu: Haritaya dokunarak varış noktasını doğrudan seçebilirsin.</div>
+
+      <div class="grid" id="routeSummaryGrid" style="display:none;">
+        <div class="card"><div class="card-label"><span>Mesafe / Süre</span></div><div class="card-value" style="font-size:1.15rem;"><span id="rtDist">--</span> <small>km</small></div><div class="card-sub" id="rtDur">Tahmini: --</div></div>
+        <div class="card"><div class="card-label"><span>Rakım Aralığı</span></div><div class="card-value" style="font-size:1.15rem;"><span id="rtElevRange">--</span></div><div class="card-sub">En düşük hissedilen: <span id="rtMinFeels">--</span> °C</div></div>
+      </div>
+
+      <div class="log-list" id="routePointsList">
+        <div class="empty-state">Başlangıç ve varış girip "Rotayı Analiz Et" butonuna basarak yol boyunca rakım ve hava durumunu görebilirsin.</div>
+      </div>
+    </section>
+
     <!-- KAYIT & HARİTA -->
     <section class="tab-panel" id="tab-logs">
       <div id="map"></div>
@@ -352,9 +403,16 @@
       calibrateBtn: getEl('calibrateBtn'), resetSessionBtn: getEl('resetSessionBtn'),
       refreshApiBtn: getEl('refreshApiBtn'), savePointBtn: getEl('savePointBtn'),
       shareCardBtn: getEl('shareCardBtn'), exportGpxBtn: getEl('exportGpxBtn'),
-      clearLogsBtn: getEl('clearLogsBtn')
+      clearLogsBtn: getEl('clearLogsBtn'),
+      routeStartInput: getEl('routeStartInput'), routeEndInput: getEl('routeEndInput'),
+      useCurrentLocBtn: getEl('useCurrentLocBtn'), calcRouteBtn: getEl('calcRouteBtn'),
+      presetSaricakayaBtn: getEl('presetSaricakayaBtn'),
+      routeSummaryGrid: getEl('routeSummaryGrid'), rtDist: getEl('rtDist'),
+      rtDur: getEl('rtDur'), rtElevRange: getEl('rtElevRange'), rtMinFeels: getEl('rtMinFeels'),
+      routePointsList: getEl('routePointsList')
     };
 
+    // Kayıt Haritası
     let map = null, userMarker = null, logMarkers = [];
     function initMap(lat, lon) {
       if (typeof L === 'undefined') return;
@@ -380,6 +438,22 @@
       });
     }
 
+    // Rota Haritası
+    let routeMap = null, routeLineLayer = null, routeMarkers = [];
+    let selectedStartCoord = null, selectedEndCoord = null;
+    const geocodeCache = {};
+
+    function initRouteMap() {
+      if (typeof L === 'undefined' || routeMap) return;
+      routeMap = L.map('routeMap').setView([39.88, 30.56], 10);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OSM' }).addTo(routeMap);
+      routeMap.on('click', function (e) {
+        selectedEndCoord = { lat: e.latlng.lat, lon: e.latlng.lng, label: e.latlng.lat.toFixed(4) + ', ' + e.latlng.lng.toFixed(4) };
+        els.routeEndInput.value = selectedEndCoord.label;
+        els.errorMsg.textContent = '';
+      });
+    }
+
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -387,6 +461,10 @@
         btn.classList.add('active');
         getEl('tab-' + btn.dataset.tab).classList.add('active');
         if (btn.dataset.tab === 'logs' && map) setTimeout(() => { map.invalidateSize(); }, 150);
+        if (btn.dataset.tab === 'route') {
+          initRouteMap();
+          if (routeMap) setTimeout(() => { routeMap.invalidateSize(); }, 150);
+        }
       });
     });
 
@@ -511,6 +589,148 @@
       renderLogs();
     };
 
+    // Rota Geocoding (Nominatim — önbellekli, manuel tetiklemeli)
+    async function geocodePlace(query) {
+      const q = query.trim();
+      const coordMatch = q.match(/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/);
+      if (coordMatch) return { lat: parseFloat(coordMatch[1]), lon: parseFloat(coordMatch[2]), label: q };
+      const key = q.toLowerCase();
+      if (geocodeCache[key]) return geocodeCache[key];
+
+      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=tr&q=' + encodeURIComponent(q);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Adres aranamadı');
+      const arr = await res.json();
+      if (!arr || !arr.length) throw new Error('Bulunamadı: ' + q);
+      const result = { lat: parseFloat(arr[0].lat), lon: parseFloat(arr[0].lon), label: arr[0].display_name.split(',')[0] };
+      geocodeCache[key] = result;
+      return result;
+    }
+
+    async function analyzeRoute(startOverride, endOverride) {
+      initRouteMap();
+      els.errorMsg.textContent = '';
+      els.routePointsList.innerHTML = '<div class="empty-state">Rota ve hava profili hesaplanıyor...</div>';
+
+      try {
+        const start = startOverride || selectedStartCoord || await geocodePlace(els.routeStartInput.value);
+        if (!startOverride && !endOverride) await new Promise(r => setTimeout(r, 1100)); // Nominatim 1 req/sn limiti için
+        const end = endOverride || selectedEndCoord || await geocodePlace(els.routeEndInput.value);
+
+        const osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + start.lon + ',' + start.lat + ';' + end.lon + ',' + end.lat + '?overview=full&geometries=geojson';
+        const rRes = await fetch(osrmUrl);
+        if (!rRes.ok) throw new Error('Rota servisi yanıt vermedi');
+        const rData = await rRes.json();
+        if (!rData.routes || !rData.routes.length) throw new Error('Karayolu rotası bulunamadı');
+
+        const route = rData.routes[0];
+        const coords = route.geometry.coordinates; // [lon, lat]
+        const totalKm = route.distance / 1000;
+        const totalMin = Math.round(route.duration / 60);
+
+        // Haritada çiz
+        if (routeLineLayer) routeMap.removeLayer(routeLineLayer);
+        routeMarkers.forEach(m => routeMap.removeLayer(m));
+        routeMarkers = [];
+
+        const latLngs = coords.map(c => [c[1], c[0]]);
+        routeLineLayer = L.polyline(latLngs, { color: '#34d399', weight: 4, opacity: 0.9 }).addTo(routeMap);
+        routeMap.fitBounds(routeLineLayer.getBounds(), { padding: [22, 22] });
+
+        // 7 eşit aralıklı kontrol noktası
+        const SAMPLE_COUNT = 7;
+        const samples = [];
+        for (let i = 0; i < SAMPLE_COUNT; i++) {
+          const idx = Math.round((i / (SAMPLE_COUNT - 1)) * (coords.length - 1));
+          const pt = coords[idx];
+          samples.push({
+            lat: pt[1],
+            lon: pt[0],
+            km: ((i / (SAMPLE_COUNT - 1)) * totalKm).toFixed(1),
+            name: i === 0 ? (start.label || 'Başlangıç') : (i === SAMPLE_COUNT - 1 ? (end.label || 'Varış') : (i + '. Kontrol'))
+          });
+        }
+
+        // Open-Meteo toplu istek (tek çağrıda tüm rota)
+        const lats = samples.map(s => s.lat.toFixed(4)).join(',');
+        const lons = samples.map(s => s.lon.toFixed(4)).join(',');
+        const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats + '&longitude=' + lons + '&current=temperature_2m,apparent_temperature,dew_point_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation';
+        const wRes = await fetch(wUrl);
+        if (!wRes.ok) throw new Error('Rota hava verisi alınamadı');
+        const wRaw = await wRes.json();
+        const wList = Array.isArray(wRaw) ? wRaw : [wRaw];
+
+        let minEle = Infinity, maxEle = -Infinity, minFeels = Infinity;
+        const rowsHtml = samples.map((s, i) => {
+          const w = wList[i] || {};
+          const cur = w.current || {};
+          const ele = (typeof w.elevation === 'number') ? Math.round(w.elevation) : null;
+          const temp = (typeof cur.temperature_2m === 'number') ? cur.temperature_2m : null;
+          const feels = (typeof cur.apparent_temperature === 'number') ? cur.apparent_temperature : null;
+          const dew = (typeof cur.dew_point_2m === 'number') ? cur.dew_point_2m : null;
+          const wind = (typeof cur.wind_speed_10m === 'number') ? Math.round(cur.wind_speed_10m) : '--';
+
+          if (ele !== null) { if (ele < minEle) minEle = ele; if (ele > maxEle) maxEle = ele; }
+          if (feels !== null && feels < minFeels) minFeels = feels;
+
+          let badge = '<span class="risk-tag risk-ok">Uygun</span>';
+          if (temp !== null && temp <= 3) badge = '<span class="risk-tag risk-ice">Buzlanma</span>';
+          else if (temp !== null && dew !== null && (temp - dew) <= 2.5) badge = '<span class="risk-tag risk-fog">Sis/Islak</span>';
+
+          const marker = L.circleMarker([s.lat, s.lon], {
+            radius: (i === 0 || i === samples.length - 1) ? 7 : 5,
+            fillColor: (temp !== null && temp <= 3) ? '#38bdf8' : '#34d399',
+            color: '#052016', weight: 2, fillOpacity: 1
+          }).addTo(routeMap).bindPopup('<b>' + s.name + ' (' + s.km + ' km)</b><br>Rakım: ' + (ele !== null ? ele : '--') + ' m<br>Sıcaklık: ' + (temp !== null ? temp.toFixed(1) : '--') + '°C');
+          routeMarkers.push(marker);
+
+          return '<div class="log-item"><div class="log-main">'
+            + '<div class="log-title">' + s.km + '. km • ' + s.name + ' ' + badge + '</div>'
+            + '<div class="log-meta">Rakım: ' + (ele !== null ? ele + ' m' : '--')
+            + ' • ' + (temp !== null ? temp.toFixed(1) + '°C' : '--')
+            + ' (Hiss: ' + (feels !== null ? feels.toFixed(1) + '°C' : '--') + ')'
+            + ' • Rüzgar: ' + wind + ' km/s</div>'
+            + '</div></div>';
+        }).join('');
+
+        els.rtDist.textContent = totalKm.toFixed(1);
+        const h = Math.floor(totalMin / 60), m = totalMin % 60;
+        els.rtDur.textContent = 'Tahmini: ' + (h > 0 ? h + ' sa ' : '') + m + ' dk';
+        els.rtElevRange.textContent = (minEle !== Infinity ? minEle + '–' + maxEle + ' m' : '--');
+        els.rtMinFeels.textContent = (minFeels !== Infinity ? minFeels.toFixed(1) : '--');
+        els.routeSummaryGrid.style.display = 'grid';
+        els.routePointsList.innerHTML = rowsHtml;
+
+        selectedStartCoord = null;
+        selectedEndCoord = null;
+      } catch (err) {
+        els.routePointsList.innerHTML = '<div class="empty-state">Rota analiz edilemedi: ' + err.message + '</div>';
+      }
+    }
+
+    els.useCurrentLocBtn.addEventListener('click', () => {
+      if (lastLat !== null && lastLon !== null) {
+        selectedStartCoord = { lat: lastLat, lon: lastLon, label: 'Konumum' };
+        els.routeStartInput.value = lastLat.toFixed(4) + ', ' + lastLon.toFixed(4);
+      } else {
+        els.errorMsg.textContent = 'Önce GPS konumunun alınması gerekiyor.';
+      }
+    });
+
+    els.routeStartInput.addEventListener('input', () => { selectedStartCoord = null; });
+    els.routeEndInput.addEventListener('input', () => { selectedEndCoord = null; });
+
+    els.calcRouteBtn.addEventListener('click', () => { analyzeRoute(); });
+
+    els.presetSaricakayaBtn.addEventListener('click', () => {
+      els.routeStartInput.value = 'Eskişehir Merkez';
+      els.routeEndInput.value = 'Sarıcakaya';
+      analyzeRoute(
+        { lat: 39.7767, lon: 30.5206, label: 'Eskişehir Merkez' },
+        { lat: 40.0389, lon: 30.6167, label: 'Sarıcakaya' }
+      );
+    });
+
     async function fetchOpenMeteo(lat, lon) {
       try {
         const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(5) + '&longitude=' + lon.toFixed(5) + '&current=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1';
@@ -629,125 +849,68 @@
 
     function downloadSummaryCard() {
       const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1920;
+      canvas.width = 1080; canvas.height = 1920;
       const ctx = canvas.getContext('2d');
-
       const bg = ctx.createLinearGradient(0, 0, 0, 1920);
-      bg.addColorStop(0, '#07120f');
-      bg.addColorStop(0.5, '#0e1f1b');
-      bg.addColorStop(1, '#050b09');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 1080, 1920);
+      bg.addColorStop(0, '#07120f'); bg.addColorStop(0.5, '#0e1f1b'); bg.addColorStop(1, '#050b09');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1920);
 
-      // Hafif topografik çizgiler
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.08)';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.08)'; ctx.lineWidth = 3;
       for (let i = 0; i < 6; i++) {
         ctx.beginPath();
         ctx.ellipse(820 - i * 40, 380 + i * 25, 320 + i * 70, 160 + i * 35, -0.35, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Başlık
-      ctx.fillStyle = '#34d399';
-      ctx.font = 'bold 42px -apple-system, sans-serif';
-      ctx.fillText('OUTDOOR ALTİMETRE', 90, 170);
-
-      ctx.fillStyle = '#86a39a';
-      ctx.font = '500 32px -apple-system, sans-serif';
-      ctx.fillText('SÜRÜŞ ÖZETİ  •  ' + new Date().toLocaleDateString('tr-TR'), 90, 225);
-
-      // Ana rakım
-      ctx.fillStyle = '#86a39a';
-      ctx.font = '600 30px -apple-system, sans-serif';
-      ctx.fillText('MAKSİMUM RAKIM', 90, 420);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 175px -apple-system, sans-serif';
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 42px -apple-system, sans-serif'; ctx.fillText('OUTDOOR ALTİMETRE', 90, 170);
+      ctx.fillStyle = '#86a39a'; ctx.font = '500 32px -apple-system, sans-serif'; ctx.fillText('SÜRÜŞ ÖZETİ  •  ' + new Date().toLocaleDateString('tr-TR'), 90, 225);
+      ctx.fillStyle = '#86a39a'; ctx.font = '600 30px -apple-system, sans-serif'; ctx.fillText('MAKSİMUM RAKIM', 90, 420);
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 175px -apple-system, sans-serif';
       ctx.fillText((maxAltitude !== null ? maxAltitude : (currentAlt !== null ? currentAlt : '--')) + ' m', 90, 595);
 
-      // İrtifa grafiği kutusu
-      ctx.fillStyle = 'rgba(19, 31, 28, 0.85)';
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.28)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(90, 680, 900, 320, 32);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#86a39a';
-      ctx.font = '600 26px -apple-system, sans-serif';
-      ctx.fillText('İRTİFA PROFİLİ', 135, 735);
+      ctx.fillStyle = 'rgba(19, 31, 28, 0.85)'; ctx.strokeStyle = 'rgba(52, 211, 153, 0.28)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(90, 680, 900, 320, 32); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#86a39a'; ctx.font = '600 26px -apple-system, sans-serif'; ctx.fillText('İRTİFA PROFİLİ', 135, 735);
 
       if (altHistory.length >= 2) {
-        const minV = Math.min.apply(null, altHistory), maxV = Math.max.apply(null, altHistory);
-        const rng = Math.max(maxV - minV, 5);
-        ctx.beginPath();
-        ctx.strokeStyle = '#34d399';
-        ctx.lineWidth = 6;
+        const minV = Math.min.apply(null, altHistory), maxV = Math.max.apply(null, altHistory), rng = Math.max(maxV - minV, 5);
+        ctx.beginPath(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 6;
         altHistory.forEach((val, idx) => {
-          const x = 135 + (idx / (altHistory.length - 1)) * 810;
-          const y = 945 - ((val - minV) / rng) * 160;
+          const x = 135 + (idx / (altHistory.length - 1)) * 810, y = 945 - ((val - minV) / rng) * 160;
           if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
       } else {
-        ctx.fillStyle = '#86a39a';
-        ctx.font = '500 32px -apple-system, sans-serif';
-        ctx.fillText('Yeterli rota noktası henüz birikmedi', 135, 865);
+        ctx.fillStyle = '#86a39a'; ctx.font = '500 32px -apple-system, sans-serif'; ctx.fillText('Yeterli rota noktası henüz birikmedi', 135, 865);
       }
 
-      // 4 metrik kartı
       const cards = [
         { label: 'MESAFE', val: (totalDistanceM / 1000).toFixed(1) + ' km', color: '#f0fdf4' },
         { label: 'TOPLAM TIRMANIŞ', val: '+' + Math.round(totalGain) + ' m', color: '#34d399' },
         { label: 'TOPLAM İNİŞ', val: '-' + Math.round(totalLoss) + ' m', color: '#f59e0b' },
         { label: 'EN DÜŞÜK HİSSEDİLEN', val: (minRideChill !== null ? minRideChill.toFixed(1) : '--') + ' °C', color: '#38bdf8' }
       ];
-
       cards.forEach((item, i) => {
-        const col = i % 2, row = Math.floor(i / 2);
-        const x = 90 + col * 465, y = 1050 + row * 240;
-        ctx.fillStyle = 'rgba(19, 31, 28, 0.85)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(x, y, 435, 205, 28);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#86a39a';
-        ctx.font = '600 24px -apple-system, sans-serif';
-        ctx.fillText(item.label, x + 36, y + 66);
-
-        ctx.fillStyle = item.color;
-        ctx.font = '800 58px -apple-system, sans-serif';
-        ctx.fillText(item.val, x + 36, y + 145);
+        const col = i % 2, row = Math.floor(i / 2), x = 90 + col * 465, y = 1050 + row * 240;
+        ctx.fillStyle = 'rgba(19, 31, 28, 0.85)'; ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(x, y, 435, 205, 28); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#86a39a'; ctx.font = '600 24px -apple-system, sans-serif'; ctx.fillText(item.label, x + 36, y + 66);
+        ctx.fillStyle = item.color; ctx.font = '800 58px -apple-system, sans-serif'; ctx.fillText(item.val, x + 36, y + 145);
       });
 
-      // Alt bilgi
       if (lastLat !== null && lastLon !== null) {
-        ctx.fillStyle = '#86a39a';
-        ctx.font = '500 28px -apple-system, sans-serif';
+        ctx.fillStyle = '#86a39a'; ctx.font = '500 28px -apple-system, sans-serif';
         ctx.fillText('Son Konum: ' + lastLat.toFixed(4) + ', ' + lastLon.toFixed(4), 90, 1620);
       }
-
       if (currentTempC !== null) {
-        ctx.fillStyle = '#86a39a';
-        ctx.font = '500 28px -apple-system, sans-serif';
+        ctx.fillStyle = '#86a39a'; ctx.font = '500 28px -apple-system, sans-serif';
         ctx.fillText('Hava: ' + currentTempC.toFixed(1) + '°C  •  QNH: ' + (lastQnh || '--') + ' hPa', 90, 1670);
       }
-
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.7)';
-      ctx.font = '600 26px -apple-system, sans-serif';
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.7)'; ctx.font = '600 26px -apple-system, sans-serif';
       ctx.fillText('kayraduzdizen-afk.github.io/Altimetre', 90, 1810);
 
       const url = canvas.toDataURL('image/png');
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'altimetre-ozet-' + new Date().toISOString().slice(0, 10) + '.png';
-      a.click();
+      const a = document.createElement('a'); a.href = url; a.download = 'altimetre-ozet-' + new Date().toISOString().slice(0, 10) + '.png'; a.click();
     }
 
     els.wakeLockBtn.addEventListener('click', async () => {
