@@ -359,338 +359,6 @@
 
     .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
     .log-item { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 13px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 8px; }
-    .log-i: wrap;
-      margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .ride-pill {
-      padding: 6px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--sky);
-    }
-    .ride-pill.dir {
-      background: var(--emerald-dim); border-color: rgba(52, 211, 153, 0.35); color: var(--emerald);
-    }
-    .ride-pill.clock {
-      background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.18); color: var(--text);
-    }
-    body.day-theme .ride-pill.clock {
-      background: rgba(6, 33, 25, 0.07); border-color: rgba(6, 33, 25, 0.2);
-    }
-    .ride-pill.mile {
-      background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.48); color: #fde68a;
-    }
-    body.day-theme .ride-pill.mile { color: #92400e; }
-    .ride-pill.warn {
-      background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fde68a;
-    }
-
-    .accuracy-row { display: flex; justify-content: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
-    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 500; font-variant-numeric: tabular-nums; background: var(--emerald-dim); border: 1px solid rgba(52, 211, 153, 0.24); color: var(--emerald); }
-    .badge.secondary { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.25); color: var(--sky); }
-    .badge.cal { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.3); color: var(--amber); }
-
-    .chart-wrap { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
-    .chart-header { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
-    .sparkline { width: 100%; height: 48px; display: block; }
-
-    .compass-bar { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 12px; padding: 8px 13px; display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); }
-    .compass-dir { color: var(--emerald); font-weight: 700; font-variant-numeric: tabular-nums; }
-
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .card { background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--glass-border-subtle); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 4px; }
-    .card-full { grid-column: 1 / -1; }
-    .card-label { font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
-    .card-value { font-size: 1.38rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
-    .card-value small { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
-    .card-sub { font-size: 0.68rem; color: var(--muted); }
-
-    .wind-row { display: flex; align-items: center; justify-content: space-between; }
-    .wind-compass {
-      width: 42px; height: 42px; border-radius: 50%;
-      border: 1.5px solid rgba(52, 211, 153, 0.35);
-      background: rgba(10, 18, 16, 0.6);
-      display: grid; place-items: center;
-    }
-    .wind-arrow { transition: transform 0.35s ease; }
-
-    .trend-up { color: var(--emerald); }
-    .trend-down { color: var(--amber); }
-
-    .alert-box {
-      border-radius: 12px; padding: 10px 12px; font-size: 0.76rem; font-weight: 600;
-      display: none; line-height: 1.35;
-    }
-    .alert-box.show { display: block; }
-    .alert-ice { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; }
-    .alert-fog { background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(203, 213, 225, 0.38); color: #e2e8f0; }
-    .alert-press { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
-
-    /* 12 Saatlik Tahmin Şeridi */
-    .hourly-strip {
-      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-    .hourly-strip::-webkit-scrollbar { display: none; }
-    .hourly-chip {
-      flex: 0 0 68px;
-      background: rgba(10, 18, 16, 0.62);
-      border: 1px solid var(--glass-border-subtle);
-      border-radius: 12px;
-      padding: 8px 6px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-variant-numeric: tabular-nums;
-    }
-    .hc-time { font-size: 0.66rem; font-weight: 700; color: var(--muted); }
-    .hc-temp { font-size: 0.96rem; font-weight: 800; color: var(--text); }
-    .hc-meta { font-size: 0.62rem; color: var(--sky); font-weight: 600; }
-    .hc-wind { font-size: 0.6rem; color: var(--muted); }
-
-    /* Etiketli Nokta Seçici */
-    .pin-tags {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .pin-tags::-webkit-scrollbar { display: none; }
-    .pin-tag-btn {
-      flex-shrink: 0;
-      background: var(--glass);
-      color: var(--muted);
-      border: 1px solid var(--glass-border-subtle);
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .pin-tag-btn.active {
-      background: var(--emerald-dim);
-      color: var(--emerald);
-      border-color: rgba(52, 211, 153, 0.4);
-    }
-
-    /* Ömür Boyu İstatistikler Şeridi */
-    .lifetime-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .life-stat {
-      background: var(--glass);
-      border: 1px solid var(--glass-border-subtle);
-      border-radius: 12px;
-      padding: 8px 6px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .life-lbl { font-size: 0.57rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .life-val { font-size: 0.92rem; font-weight: 800; color: var(--emerald); font-variant-numeric: tabular-nums; }
-
-    #map, #routeMap { width: 100%; height: 195px; border-radius: 16px; border: 1px solid var(--glass-border-subtle); background: #0d1614; z-index: 1; }
-    #routeMap { height: 215px; }
-
-    .map-box { position: relative; }
-    .map-ctrl-group {
-      position: absolute; top: 10px; right: 10px; z-index: 1001;
-      display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; max-width: 82%;
-    }
-    .map-ctrl-btn {
-      background: rgba(10, 18, 16, 0.88); color: var(--emerald);
-      border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 10px;
-      padding: 6px 9px; font-size: 0.72rem; font-weight: 700;
-      cursor: pointer; backdrop-filter: blur(8px);
-    }
-    .map-ctrl-btn.active { background: var(--emerald); color: #052016; }
-    .map-ctrl-btn.radar-on { background: var(--sky); color: #062133; border-color: var(--sky); }
-    .map-box.fullscreen {
-      position: fixed !important; inset: 0 !important; z-index: 9999 !important;
-      background: var(--bg); padding: 0;
-    }
-    .map-box.fullscreen #map,
-    .map-box.fullscreen #routeMap {
-      height: 100dvh !important; width: 100vw !important;
-      border-radius: 0 !important; border: none !important;
-    }
-    .map-box.fullscreen .map-ctrl-group {
-      top: calc(env(safe-area-inset-top, 12px) + 12px);
-      right: 12px;
-    }
-    .map-box.fullscreen .map-ctrl-btn {
-      padding: 9px 12px; font-size: 0.8rem;
-      background: rgba(10, 18, 16, 0.94); color: var(--text);
-    }
-    .map-box.fullscreen .map-ctrl-btn.active { background: var(--emerald); color: #052016; }
-    .map-box.fullscreen .map-ctrl-btn.radar-on { background: var(--sky); color: #062133; }
-
-    .route-inputs { display: flex; flex-direction: column; gap: 8px; }
-    .input-row { display: flex; gap: 6px; }
-    .text-input {
-      flex: 1; background: rgba(10, 18, 16, 0.85); color: var(--text);
-      border: 1px solid var(--glass-border-subtle); border-radius: 11px;
-      padding: 10px 12px; font-size: 0.82rem; outline: none; user-select: text;
-    }
-    .text-input:focus { border-color: var(--emerald); }
-    .mini-btn {
-      background: var(--glass); color: var(--emerald); border: 1px solid var(--glass-border);
-      border-radius: 11px; padding: 0 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-
-    .time-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .time-chip {
-      background: var(--glass); color: var(--muted); border: 1px solid var(--glass-border-subtle);
-      border-radius: 10px; padding: 7px 4px; font-size: 0.7rem; font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .time-chip.active {
-      background: var(--emerald-dim); color: var(--emerald); border-color: rgba(52, 211, 153, 0.35);
-    }
-
-    .fav-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-    .fav-chip {
-      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
-      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
-      color: #bae6fd; border-radius: 999px; padding: 5px 10px; font-size: 0.7rem; font-weight: 600; cursor: pointer;
-    }
-    .fav-chip .fav-del { color: var(--red); font-weight: 800; padding-left: 2px; }
-
-    .section-head {
-      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.9px; color: var(--muted); padding: 4px 2px 0 2px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .section-link { color: var(--emerald); font-size: 0.68rem; font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; background: none; border: none; }
-
-    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
-    .log-item55, 255, 0.08);
-    }
-    .ride-pill {
-      padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--sky);
-    }
-    .ride-pill.dir {
-      background: var(--emerald-dim); border-color: rgba(52, 211, 153, 0.35); color: var(--emerald);
-    }
-    .ride-pill.warn {
-      background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fde68a;
-    }
-
-    .accuracy-row { display: flex; justify-content: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
-    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 500; font-variant-numeric: tabular-nums; background: var(--emerald-dim); border: 1px solid rgba(52, 211, 153, 0.24); color: var(--emerald); }
-    .badge.secondary { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.25); color: var(--sky); }
-    .badge.cal { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.3); color: var(--amber); }
-
-    .chart-wrap { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
-    .chart-header { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
-    .sparkline { width: 100%; height: 48px; display: block; }
-
-    .compass-bar { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 12px; padding: 8px 13px; display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); }
-    .compass-dir { color: var(--emerald); font-weight: 700; font-variant-numeric: tabular-nums; }
-
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .card { background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--glass-border-subtle); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 4px; }
-    .card-full { grid-column: 1 / -1; }
-    .card-label { font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
-    .card-value { font-size: 1.38rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
-    .card-value small { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
-    .card-sub { font-size: 0.68rem; color: var(--muted); }
-
-    .wind-row { display: flex; align-items: center; justify-content: space-between; }
-    .wind-compass {
-      width: 42px; height: 42px; border-radius: 50%;
-      border: 1.5px solid rgba(52, 211, 153, 0.35);
-      background: rgba(10, 18, 16, 0.6);
-      display: grid; place-items: center;
-    }
-    .wind-arrow { transition: transform 0.35s ease; }
-
-    .trend-up { color: var(--emerald); }
-    .trend-down { color: var(--amber); }
-
-    .alert-box {
-      border-radius: 12px; padding: 10px 12px; font-size: 0.76rem; font-weight: 600;
-      display: none; line-height: 1.35;
-    }
-    .alert-box.show { display: block; }
-    .alert-ice { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; }
-    .alert-fog { background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(203, 213, 225, 0.38); color: #e2e8f0; }
-    .alert-press { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
-
-    #map, #routeMap { width: 100%; height: 195px; border-radius: 16px; border: 1px solid var(--glass-border-subtle); background: #0d1614; z-index: 1; }
-    #routeMap { height: 215px; }
-
-    .map-box { position: relative; }
-    .map-ctrl-group {
-      position: absolute; top: 10px; right: 10px; z-index: 1001;
-      display: flex; gap: 6px;
-    }
-    .map-ctrl-btn {
-      background: rgba(10, 18, 16, 0.88); color: var(--emerald);
-      border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 10px;
-      padding: 6px 10px; font-size: 0.74rem; font-weight: 700;
-      cursor: pointer; backdrop-filter: blur(8px);
-    }
-    .map-ctrl-btn.active { background: var(--emerald); color: #052016; }
-    .map-box.fullscreen {
-      position: fixed !important; inset: 0 !important; z-index: 9999 !important;
-      background: var(--bg); padding: 0;
-    }
-    .map-box.fullscreen #map,
-    .map-box.fullscreen #routeMap {
-      height: 100dvh !important; width: 100vw !important;
-      border-radius: 0 !important; border: none !important;
-    }
-    .map-box.fullscreen .map-ctrl-group {
-      top: calc(env(safe-area-inset-top, 12px) + 12px);
-      right: 12px;
-    }
-    .map-box.fullscreen .map-ctrl-btn {
-      padding: 9px 13px; font-size: 0.82rem;
-      background: rgba(10, 18, 16, 0.94); color: var(--text);
-    }
-    .map-box.fullscreen .map-ctrl-btn.active { background: var(--emerald); color: #052016; }
-
-    .route-inputs { display: flex; flex-direction: column; gap: 8px; }
-    .input-row { display: flex; gap: 6px; }
-    .text-input {
-      flex: 1; background: rgba(10, 18, 16, 0.85); color: var(--text);
-      border: 1px solid var(--glass-border-subtle); border-radius: 11px;
-      padding: 10px 12px; font-size: 0.82rem; outline: none; user-select: text;
-    }
-    .text-input:focus { border-color: var(--emerald); }
-    .mini-btn {
-      background: var(--glass); color: var(--emerald); border: 1px solid var(--glass-border);
-      border-radius: 11px; padding: 0 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-
-    .time-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .time-chip {
-      background: var(--glass); color: var(--muted); border: 1px solid var(--glass-border-subtle);
-      border-radius: 10px; padding: 7px 4px; font-size: 0.7rem; font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .time-chip.active {
-      background: var(--emerald-dim); color: var(--emerald); border-color: rgba(52, 211, 153, 0.35);
-    }
-
-    .fav-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-    .fav-chip {
-      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
-      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
-      color: #bae6fd; border-radius: 999px; padding: 5px 10px; font-size: 0.7rem; font-weight: 600; cursor: pointer;
-    }
-    .fav-chip .fav-del { color: var(--red); font-weight: 800; padding-left: 2px; }
-
-    .section-head {
-      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.9px; color: var(--muted); padding: 4px 2px 0 2px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .section-link { color: var(--emerald); font-size: 0.68rem; font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; background: none; border: none; }
-
-    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
-    .log-item { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 13px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 8px; }
     .log-item.col { flex-direction: column; align-items: stretch; gap: 8px; }
     .log-main { display: flex; flex-direction: column; gap: 2px; flex: 1; }
     .log-title { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -710,6 +378,7 @@
     .risk-ice { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
     .risk-fog { background: rgba(203, 213, 225, 0.2); color: #f1f5f9; }
     .risk-ok { background: var(--emerald-dim); color: var(--emerald); }
+    .risk-mile { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
     .empty-state { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 16px 12px; background: var(--glass); border-radius: 14px; border: 1px dashed var(--glass-border-subtle); }
 
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
@@ -723,7 +392,6 @@
     .error-msg { color: var(--red); font-size: 0.76rem; text-align: center; min-height: 1.2em; word-break: break-word; }
     .helper-note { font-size: 0.67rem; color: var(--muted); text-align: center; }
 
-    /* Sürüş Özeti Kartı (Sadece Kayıt Sekmesinde) */
     .summary-panel {
       display: none;
       background: linear-gradient(160deg, rgba(22, 42, 36, 0.9) 0%, rgba(12, 21, 19, 0.95) 100%);
@@ -750,9 +418,7 @@
       padding-bottom: 8px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    body.day-theme .summary-header {
-      border-bottom-color: rgba(15, 23, 42, 0.1);
-    }
+    body.day-theme .summary-header { border-bottom-color: rgba(15, 23, 42, 0.1); }
     .summary-title {
       font-size: 0.95rem;
       font-weight: 800;
@@ -803,7 +469,6 @@
     .summary-stat-val.accent { color: var(--emerald); }
     .summary-stat-val.sky { color: var(--sky); }
 
-    /* Yatay Ekran (Landscape / Motosiklet Gidon Modu) */
     @media (orientation: landscape) and (max-height: 600px) {
       body {
         padding: 6px max(12px, env(safe-area-inset-right, 12px)) 8px max(12px, env(safe-area-inset-left, 12px));
@@ -866,6 +531,7 @@
       #tab-weather .grid { grid-template-columns: repeat(3, 1fr); gap: 7px; }
       #tab-weather .card { padding: 10px 12px; }
       #tab-weather .card-full { grid-column: span 2; }
+      #tab-weather .card-hourly { grid-column: 1 / -1; }
 
       #map, #routeMap { height: 220px; }
       .log-list { max-height: 260px; }
@@ -963,8 +629,10 @@
         </div>
 
         <div class="ride-extra-box">
+          <div class="ride-pill clock" id="rideClockPill">--:--</div>
           <div class="ride-pill dir">Yön: <span id="rideHeadingPill">--</span></div>
           <div class="ride-pill">Hissedilen: <span id="rideChillPill">--</span>°C</div>
+          <div class="ride-pill mile" id="rideMilestonePill" style="display:none;"></div>
           <div class="ride-pill warn" id="rideAlertPill" style="display:none;"></div>
         </div>
 
@@ -972,6 +640,7 @@
           <div class="badge">Doğruluk: <strong id="accValue">--</strong></div>
           <div class="badge secondary">Ref (DEM): <strong id="demAltValue">-- m</strong></div>
           <div class="badge cal" id="offsetBadge" style="display:none;">Ofset: <strong id="offsetVal">0 m</strong></div>
+          <div class="badge cal" id="cockpitMilestoneBadge" style="display:none;"></div>
         </div>
 
         <div class="chart-wrap hide-in-ride">
@@ -1059,6 +728,13 @@
         </div>
 
         <div class="card card-full"><div class="card-label"><span>+500 m Yukarıda Tahmini Sıcaklık</span></div><div class="card-value"><span id="lapseTempValue">--</span> <small>°C</small></div><div class="card-sub">Standart düşüş: her 100 m'de -0.65°C</div></div>
+
+        <div class="card card-full card-hourly">
+          <div class="card-label"><span>Önümüzdeki 12 Saat Tahmini</span></div>
+          <div class="hourly-strip" id="hourlyForecastStrip">
+            <div class="card-sub" style="padding:8px 2px;">Hava verisi bekleniyor...</div>
+          </div>
+        </div>
       </div>
 
       <div class="actions">
@@ -1099,6 +775,7 @@
 
       <div class="map-box" id="routeMapBox">
         <div class="map-ctrl-group">
+          <button class="map-ctrl-btn" id="routeRadarBtn" type="button" onclick="toggleRadar('route')">Radar</button>
           <button class="map-ctrl-btn" id="routeTopoBtn" type="button" onclick="toggleMapLayer('route')">Topo</button>
           <button class="map-ctrl-btn" type="button" onclick="toggleMapFullscreen('routeMapBox', routeMap, this)">⛶ Büyüt</button>
         </div>
@@ -1138,11 +815,21 @@
       <div class="map-box" id="logMapBox">
         <div class="map-ctrl-group">
           <button class="map-ctrl-btn active" id="followMapBtn" type="button" onclick="toggleFollowMap()" title="Beni Takip Et">◎ Takip</button>
+          <button class="map-ctrl-btn" id="logRadarBtn" type="button" onclick="toggleRadar('log')">Radar</button>
           <button class="map-ctrl-btn" id="logTopoBtn" type="button" onclick="toggleMapLayer('log')">Topo</button>
           <button class="map-ctrl-btn" type="button" onclick="toggleMapFullscreen('logMapBox', map, this)">⛶ Büyüt</button>
         </div>
         <div id="map"></div>
       </div>
+
+      <div class="pin-tags" id="pinTagsBar">
+        <button class="pin-tag-btn active" type="button" data-tag="Genel">Genel</button>
+        <button class="pin-tag-btn" type="button" data-tag="Zirve">Zirve</button>
+        <button class="pin-tag-btn" type="button" data-tag="Mola">Mola</button>
+        <button class="pin-tag-btn" type="button" data-tag="Kötü Asfalt">Kötü Asfalt</button>
+        <button class="pin-tag-btn" type="button" data-tag="Benzinlik">Benzinlik</button>
+      </div>
+
       <div class="actions">
         <button class="action-btn btn-primary" id="savePointBtn">+ Noktayı Kaydet</button>
         <button class="action-btn btn-sky" id="shareCardBtn">Özet Kartı İndir</button>
@@ -1152,11 +839,17 @@
         <button class="action-btn btn-danger" id="clearLogsBtn">Kayıtları Temizle</button>
       </div>
 
-      <!-- SÜRÜŞ TAMAMLANDI ÖZET KARTI (Sadece Kayıt Sekmesi) -->
+      <div class="lifetime-strip">
+        <div class="life-stat"><span class="life-lbl">Toplam</span><span class="life-val" id="lifeDist">0 km</span></div>
+        <div class="life-stat"><span class="life-lbl">Tırmanış</span><span class="life-val" id="lifeGain">+0 m</span></div>
+        <div class="life-stat"><span class="life-lbl">Rekor</span><span class="life-val" id="lifeMaxAlt">-- m</span></div>
+        <div class="life-stat"><span class="life-lbl">Sürüş</span><span class="life-val" id="lifeCount">0</span></div>
+      </div>
+
       <div class="summary-panel" id="summaryModal">
         <div class="summary-header">
           <div class="summary-title">Sürüş Tamamlandı</div>
-          <span class="summary-badge">Özet</span>
+          <span class="summary-badge" id="sumMileBadge">Özet</span>
         </div>
         <div class="input-row">
           <input class="text-input" id="rideNameInput" type="text" placeholder="Sürüşe isim / not ver (ör. Sarıcakaya turu)" />
@@ -1226,10 +919,12 @@
       altValue: getEl('altValue'), altSourceLabel: getEl('altSourceLabel'),
       accValue: getEl('accValue'), demAltValue: getEl('demAltValue'),
       offsetBadge: getEl('offsetBadge'), offsetVal: getEl('offsetVal'),
+      cockpitMilestoneBadge: getEl('cockpitMilestoneBadge'),
       speedValue: getEl('speedValue'), maxSpeedValue: getEl('maxSpeedValue'), rideSpeedVal: getEl('rideSpeedVal'),
       distValue: getEl('distValue'), gradeValue: getEl('gradeValue'),
       rideGradeVal: getEl('rideGradeVal'), slopeBarFill: getEl('slopeBarFill'),
-      rideHeadingPill: getEl('rideHeadingPill'), coordsShort: getEl('coordsShort'),
+      rideClockPill: getEl('rideClockPill'), rideHeadingPill: getEl('rideHeadingPill'),
+      rideMilestonePill: getEl('rideMilestonePill'), coordsShort: getEl('coordsShort'),
       gainValue: getEl('gainValue'), lossValue: getEl('lossValue'),
       maxAltValue: getEl('maxAltValue'), minAltValue: getEl('minAltValue'),
       compassValue: getEl('compassValue'), compassCard: getEl('compassCard'),
@@ -1245,11 +940,13 @@
       qnhValue: getEl('qnhValue'), surfacePressValue: getEl('surfacePressValue'),
       pressTrend: getEl('pressTrend'), sunCountdown: getEl('sunCountdown'),
       sunTimesSub: getEl('sunTimesSub'), lapseTempValue: getEl('lapseTempValue'),
+      hourlyForecastStrip: getEl('hourlyForecastStrip'),
       iceAlertCockpit: getEl('iceAlertCockpit'), iceAlertWeather: getEl('iceAlertWeather'),
       fogAlertCockpit: getEl('fogAlertCockpit'), fogAlertWeather: getEl('fogAlertWeather'),
       weatherAlert: getEl('weatherAlert'), lastApiBtn: getEl('lastApiBtn'),
       rideHistoryList: getEl('rideHistoryList'), resetPreviewTrackBtn: getEl('resetPreviewTrackBtn'),
       followMapBtn: getEl('followMapBtn'),
+      lifeDist: getEl('lifeDist'), lifeGain: getEl('lifeGain'), lifeMaxAlt: getEl('lifeMaxAlt'), lifeCount: getEl('lifeCount'),
       logList: getEl('logList'), errorMsg: getEl('errorMsg'),
       wakeLockBtn: getEl('wakeLockBtn'), rideModeBtn: getEl('rideModeBtn'), dayThemeBtn: getEl('dayThemeBtn'),
       calibrateBtn: getEl('calibrateBtn'), resetSessionBtn: getEl('resetSessionBtn'),
@@ -1264,7 +961,8 @@
       routeSummaryGrid: getEl('routeSummaryGrid'), rtDist: getEl('rtDist'),
       rtDur: getEl('rtDur'), rtElevRange: getEl('rtElevRange'), rtMinFeels: getEl('rtMinFeels'),
       routePointsList: getEl('routePointsList'),
-      summaryModal: getEl('summaryModal'), rideNameInput: getEl('rideNameInput'), saveRideNameBtn: getEl('saveRideNameBtn'),
+      summaryModal: getEl('summaryModal'), sumMileBadge: getEl('sumMileBadge'),
+      rideNameInput: getEl('rideNameInput'), saveRideNameBtn: getEl('saveRideNameBtn'),
       sumDur: getEl('sumDur'), sumDist: getEl('sumDist'),
       sumMaxAlt: getEl('sumMaxAlt'), sumAvgSpd: getEl('sumAvgSpd'), sumMaxSpd: getEl('sumMaxSpd'),
       sumGainLoss: getEl('sumGainLoss'), sumMinChill: getEl('sumMinChill'),
@@ -1291,7 +989,60 @@
 
     let logIsTopo = false, routeIsTopo = false;
     let logTileLayer = null, routeTileLayer = null;
+    let logRadarLayer = null, routeRadarLayer = null;
+    let logRadarOn = false, routeRadarOn = false;
     let followUser = true;
+    let selectedPinTag = 'Genel';
+
+    document.querySelectorAll('#pinTagsBar .pin-tag-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pinTagsBar .pin-tag-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedPinTag = btn.dataset.tag;
+      });
+    });
+
+    async function fetchLatestRadarUrl() {
+      const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
+      if (!res.ok) throw new Error('Radar verisi alınamadı');
+      const data = await res.json();
+      const past = (data.radar && data.radar.past) ? data.radar.past : [];
+      if (!past.length) throw new Error('Güncel radar karesi bulunamadı');
+      const latest = past[past.length - 1];
+      return data.host + latest.path + '/256/{z}/{x}/{y}/2/1_1.png';
+    }
+
+    async function toggleRadar(which) {
+      const isLog = which === 'log';
+      const targetMap = isLog ? map : routeMap;
+      const btn = getEl(isLog ? 'logRadarBtn' : 'routeRadarBtn');
+      if (!targetMap || typeof L === 'undefined') {
+        els.errorMsg.textContent = 'Radar için haritanın açılması bekleniyor.';
+        return;
+      }
+      if (isLog && logRadarOn) {
+        if (logRadarLayer) targetMap.removeLayer(logRadarLayer);
+        logRadarLayer = null; logRadarOn = false;
+        btn.classList.remove('radar-on');
+        return;
+      }
+      if (!isLog && routeRadarOn) {
+        if (routeRadarLayer) targetMap.removeLayer(routeRadarLayer);
+        routeRadarLayer = null; routeRadarOn = false;
+        btn.classList.remove('radar-on');
+        return;
+      }
+      try {
+        els.errorMsg.textContent = '';
+        const tileUrl = await fetchLatestRadarUrl();
+        const layer = L.tileLayer(tileUrl, { opacity: 0.58, zIndex: 400, attribution: '&copy; RainViewer' }).addTo(targetMap);
+        if (isLog) { logRadarLayer = layer; logRadarOn = true; }
+        else { routeRadarLayer = layer; routeRadarOn = true; }
+        btn.classList.add('radar-on');
+      } catch (e) {
+        els.errorMsg.textContent = 'Yağış radarı yüklenemedi: ' + e.message;
+      }
+    }
 
     function toggleFollowMap() {
       followUser = !followUser;
@@ -1362,7 +1113,8 @@
       logMarkers.forEach(m => map.removeLayer(m));
       logMarkers = [];
       savedLogs.forEach(log => {
-        const m = L.marker([parseFloat(log.lat), parseFloat(log.lon)]).addTo(map).bindPopup('<b>' + log.alt + ' m</b><br>' + log.time);
+        const tagPrefix = log.tag && log.tag !== 'Genel' ? ('[' + log.tag + '] ') : '';
+        const m = L.marker([parseFloat(log.lat), parseFloat(log.lon)]).addTo(map).bindPopup('<b>' + tagPrefix + log.alt + ' m</b><br>' + log.time);
         logMarkers.push(m);
       });
     }
@@ -1455,13 +1207,15 @@
     let recState = 'idle';
     let elapsedMs = 0, recStartTs = null, timerInterval = null;
 
-    let rawAlt = null, altOffset = 0, currentAlt = null, demElevation = null;
+    let rawAlt = null, smoothedRawAlt = null, altOffset = 0, currentAlt = null, demElevation = null;
+    let autoCalibrated = false, manualCalibrated = false;
     let currentTempC = null, currentDewPointC = null, currentWindKmh = 0, currentWindDirDeg = null;
     let currentHeadingDeg = null, currentSpeedKmh = 0, maxSpeedKmh = 0, minRideChill = null;
     let sunsetIso = null, sunriseIso = null;
     let maxAltitude = null, minAltitude = null, totalGain = 0, totalLoss = 0, totalDistanceM = 0;
     let lastStablePoint = null, lastLat = null, lastLon = null, lastQnh = null, lastApiFetch = 0;
     let altHistory = [], trackPoints = [], wakeLock = null;
+    let sessionMilestone = 0;
     const MAX_SPARK = 40;
 
     let savedLogs = [];
@@ -1469,6 +1223,46 @@
 
     let rideHistory = [];
     try { rideHistory = JSON.parse(localStorage.getItem('altimetre_rides') || '[]'); } catch (e) { rideHistory = []; }
+
+    function applyAutoDemCalibration() {
+      if (manualCalibrated || autoCalibrated) return;
+      if (rawAlt === null || demElevation === null) return;
+      altOffset = demElevation - rawAlt;
+      autoCalibrated = true;
+      els.offsetVal.textContent = (altOffset > 0 ? '+' : '') + Math.round(altOffset) + ' m';
+      els.offsetBadge.style.display = 'inline-flex';
+      els.altSourceLabel.textContent = 'Otomatik Kalibre (GPS + DEM)';
+      currentAlt = Math.round(rawAlt + altOffset);
+      els.altValue.textContent = currentAlt;
+    }
+
+    function updateRideClock() {
+      const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      if (recState === 'recording') {
+        els.rideClockPill.textContent = nowStr + ' • ' + formatDuration(getCurrentElapsedMs());
+      } else {
+        els.rideClockPill.textContent = nowStr;
+      }
+    }
+
+    function updateAltitudeMilestone(alt) {
+      const thresholds = [2500, 2000, 1500, 1000];
+      let reached = 0;
+      for (let i = 0; i < thresholds.length; i++) {
+        if (alt >= thresholds[i]) { reached = thresholds[i]; break; }
+      }
+      if (reached > sessionMilestone) sessionMilestone = reached;
+      if (sessionMilestone > 0) {
+        const label = '★ ' + sessionMilestone + ' m Eşiği';
+        els.rideMilestonePill.textContent = label;
+        els.rideMilestonePill.style.display = 'inline-block';
+        els.cockpitMilestoneBadge.textContent = label;
+        els.cockpitMilestoneBadge.style.display = 'inline-flex';
+      } else {
+        els.rideMilestonePill.style.display = 'none';
+        els.cockpitMilestoneBadge.style.display = 'none';
+      }
+    }
 
     function formatDuration(ms) {
       const totalSec = Math.floor(ms / 1000);
@@ -1507,6 +1301,19 @@
       }
     }
 
+    function renderLifetimeStats() {
+      let totKm = 0, totGain = 0, bestAlt = null;
+      rideHistory.forEach(r => {
+        totKm += (r.distKm || 0);
+        totGain += (r.gain || 0);
+        if (r.maxAlt !== null && r.maxAlt !== undefined && (bestAlt === null || r.maxAlt > bestAlt)) bestAlt = r.maxAlt;
+      });
+      els.lifeDist.textContent = totKm.toFixed(1) + ' km';
+      els.lifeGain.textContent = '+' + Math.round(totGain) + ' m';
+      els.lifeMaxAlt.textContent = (bestAlt !== null ? bestAlt : '--') + ' m';
+      els.lifeCount.textContent = rideHistory.length;
+    }
+
     function persistRideHistory() {
       try {
         localStorage.setItem('altimetre_rides', JSON.stringify(rideHistory));
@@ -1527,6 +1334,7 @@
         distKm: Math.round(distKm * 10) / 10,
         maxAlt: maxAltitude !== null ? maxAltitude : (currentAlt !== null ? currentAlt : null),
         minAlt: minAltitude,
+        milestone: sessionMilestone,
         avgSpd: avgSpd,
         maxSpd: maxSpeedKmh,
         gain: Math.round(totalGain),
@@ -1543,6 +1351,7 @@
       if (rideHistory.length > 20) rideHistory.pop();
       persistRideHistory();
       renderRideHistory();
+      renderLifetimeStats();
     }
 
     function applyModalRideName() {
@@ -1567,9 +1376,10 @@
       els.rideHistoryList.innerHTML = rideHistory.map((r, i) => {
         const titleTxt = r.name ? (r.name + ' • ' + r.distKm.toFixed(1) + ' km') : (r.date + ' • ' + r.distKm.toFixed(1) + ' km');
         const dateSub = r.name ? (r.date + ' • ') : '';
+        const mileTag = r.milestone ? (' <span class="risk-tag risk-mile">★ ' + r.milestone + 'm</span>') : '';
         return '<div class="log-item col">'
           + '<div class="log-main">'
-          + '<div class="log-title">' + titleTxt + '</div>'
+          + '<div class="log-title">' + titleTxt + mileTag + '</div>'
           + '<div class="log-meta">' + dateSub + formatDuration(r.durationMs)
           + ' • Maks: ' + (r.maxAlt !== null ? r.maxAlt + ' m' : '--')
           + ' • +' + r.gain + '/-' + r.loss + ' m'
@@ -1646,6 +1456,7 @@
       rideHistory.splice(idx, 1);
       persistRideHistory();
       renderRideHistory();
+      renderLifetimeStats();
     };
 
     function updateRecUI() {
@@ -1671,11 +1482,12 @@
         els.pauseRecBtn.textContent = '▶ Devam Et';
         els.stopRecBtn.style.display = 'inline-block';
       }
+      updateRideClock();
     }
 
     function resetSessionData() {
       maxAltitude = null; minAltitude = null; totalGain = 0; totalLoss = 0; totalDistanceM = 0;
-      maxSpeedKmh = 0; minRideChill = null;
+      maxSpeedKmh = 0; minRideChill = null; sessionMilestone = 0;
       altHistory = []; trackPoints = []; lastStablePoint = null;
       elapsedMs = 0; recStartTs = null;
       els.maxAltValue.textContent = '--'; els.minAltValue.textContent = '--';
@@ -1683,6 +1495,8 @@
       els.gainValue.textContent = '0'; els.lossValue.textContent = '0';
       els.distValue.textContent = '0.0'; els.gradeValue.textContent = '0.0'; els.rideGradeVal.textContent = '0%';
       els.recTimer.textContent = '00:00:00';
+      els.rideMilestonePill.style.display = 'none';
+      els.cockpitMilestoneBadge.style.display = 'none';
       updateSlopeBar(0);
       updateSparkline();
       updateLiveTrackLayer();
@@ -1700,6 +1514,7 @@
     els.startRecBtn.addEventListener('click', () => {
       if (previewTrackLayer && map) { map.removeLayer(previewTrackLayer); previewTrackLayer = null; els.resetPreviewTrackBtn.style.display = 'none'; }
       els.summaryModal.classList.remove('show');
+      applyAutoDemCalibration();
       resetSessionData();
       recState = 'recording';
       recStartTs = Date.now();
@@ -1707,13 +1522,17 @@
         lastStablePoint = { lat: lastLat, lon: lastLon, alt: currentAlt };
         maxAltitude = currentAlt; minAltitude = currentAlt;
         els.maxAltValue.textContent = currentAlt; els.minAltValue.textContent = currentAlt;
+        updateAltitudeMilestone(currentAlt);
         altHistory.push(currentAlt);
         trackPoints.push({ lat: lastLat, lon: lastLon, ele: currentAlt, time: new Date().toISOString() });
         updateSparkline();
         updateLiveTrackLayer();
       }
       if (timerInterval) clearInterval(timerInterval);
-      timerInterval = setInterval(() => { els.recTimer.textContent = formatDuration(getCurrentElapsedMs()); }, 1000);
+      timerInterval = setInterval(() => {
+        els.recTimer.textContent = formatDuration(getCurrentElapsedMs());
+        updateRideClock();
+      }, 1000);
       enableWakeLockAuto();
       updateRecUI();
     });
@@ -1747,6 +1566,7 @@
       saveRideToHistory(elapsedMs, distKm, avgSpd);
 
       els.rideNameInput.value = '';
+      els.sumMileBadge.textContent = sessionMilestone > 0 ? ('★ ' + sessionMilestone + ' m Eşiği') : 'Özet';
       els.sumDur.textContent = formatDuration(elapsedMs);
       els.sumDist.textContent = distKm.toFixed(1) + ' km';
       els.sumMaxAlt.textContent = (maxAltitude !== null ? maxAltitude : '--') + ' m';
@@ -1925,9 +1745,10 @@
         els.logList.innerHTML = '<div class="empty-state">Henüz kaydedilmiş bir geçit veya nokta yok.</div>';
         refreshMapPins(); return;
       }
-      els.logList.innerHTML = savedLogs.map((log, i) =>
-        '<div class="log-item"><div class="log-main"><div class="log-title">' + log.alt + ' m' + (log.qnh ? ' • ' + log.qnh + ' hPa' : '') + '</div><div class="log-meta">' + log.time + ' • ' + log.lat + ', ' + log.lon + '</div></div><button class="log-del" onclick="deleteLog(' + i + ')">Sil</button></div>'
-      ).join('');
+      els.logList.innerHTML = savedLogs.map((log, i) => {
+        const tagBadge = (log.tag && log.tag !== 'Genel') ? (' <span class="risk-tag risk-ok">' + log.tag + '</span>') : '';
+        return '<div class="log-item"><div class="log-main"><div class="log-title">' + log.alt + ' m' + (log.qnh ? ' • ' + log.qnh + ' hPa' : '') + tagBadge + '</div><div class="log-meta">' + log.time + ' • ' + log.lat + ', ' + log.lon + '</div></div><button class="log-del" onclick="deleteLog(' + i + ')">Sil</button></div>';
+      }).join('');
       refreshMapPins();
     }
 
@@ -1936,6 +1757,31 @@
       localStorage.setItem('altimetre_logs', JSON.stringify(savedLogs));
       renderLogs();
     };
+
+    function renderHourlyForecast(hourly) {
+      if (!hourly || !hourly.time || !hourly.time.length) return;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const curKey = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + 'T' + pad(now.getHours()) + ':00';
+      let startIdx = hourly.time.indexOf(curKey);
+      if (startIdx < 0) startIdx = 0;
+
+      const slice = hourly.time.slice(startIdx, startIdx + 12);
+      if (!slice.length) return;
+      els.hourlyForecastStrip.innerHTML = slice.map((t, k) => {
+        const i = startIdx + k;
+        const hh = t.slice(11, 16);
+        const temp = (hourly.temperature_2m && typeof hourly.temperature_2m[i] === 'number') ? hourly.temperature_2m[i].toFixed(0) + '°' : '--';
+        const pop = (hourly.precipitation_probability && typeof hourly.precipitation_probability[i] === 'number') ? hourly.precipitation_probability[i] : 0;
+        const wind = (hourly.wind_speed_10m && typeof hourly.wind_speed_10m[i] === 'number') ? Math.round(hourly.wind_speed_10m[i]) : '--';
+        return '<div class="hourly-chip">'
+          + '<span class="hc-time">' + (k === 0 ? 'Şimdi' : hh) + '</span>'
+          + '<span class="hc-temp">' + temp + '</span>'
+          + '<span class="hc-meta">%' + pop + ' yağ</span>'
+          + '<span class="hc-wind">' + wind + ' km/s</span>'
+          + '</div>';
+      }).join('');
+    }
 
     async function geocodePlace(query) {
       const q = query.trim();
@@ -2126,7 +1972,10 @@
 
     async function fetchOpenMeteo(lat, lon) {
       try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(5) + '&longitude=' + lon.toFixed(5) + '&current=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1';
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(5) + '&longitude=' + lon.toFixed(5)
+          + '&current=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m'
+          + '&hourly=temperature_2m,precipitation_probability,wind_speed_10m'
+          + '&daily=sunrise,sunset&timezone=auto&forecast_days=2';
         const res = await fetch(url);
         if (!res.ok) throw new Error('API yanıt vermedi');
         const data = await res.json();
@@ -2161,6 +2010,7 @@
           updateRelativeWind();
           updateSafetyAlerts();
         }
+        if (data.hourly) renderHourlyForecast(data.hourly);
         if (data.daily && data.daily.sunrise && data.daily.sunset) {
           sunriseIso = data.daily.sunrise[0];
           sunsetIso = data.daily.sunset[0];
@@ -2169,6 +2019,7 @@
         if (typeof data.elevation === 'number') {
           demElevation = Math.round(data.elevation);
           els.demAltValue.textContent = demElevation + ' m';
+          applyAutoDemCalibration();
         }
         els.lastApiBtn.textContent = 'Son: ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
         lastApiFetch = Date.now();
@@ -2187,40 +2038,68 @@
       initMap(c.latitude, c.longitude);
 
       if (c.altitude !== null && !isNaN(c.altitude)) {
-        rawAlt = c.altitude;
-        const adjAlt = Math.round(c.altitude + altOffset);
+        if (smoothedRawAlt === null) smoothedRawAlt = c.altitude;
+        else smoothedRawAlt = smoothedRawAlt * 0.7 + c.altitude * 0.3;
+        rawAlt = smoothedRawAlt;
+
+        applyAutoDemCalibration();
+
+        const adjAlt = Math.round(rawAlt + altOffset);
         currentAlt = adjAlt;
         els.altValue.textContent = adjAlt;
 
         if (recState === 'recording') {
-          if (maxAltitude === null || adjAlt > maxAltitude) { maxAltitude = adjAlt; els.maxAltValue.textContent = maxAltitude; }
-          if (minAltitude === null || adjAlt < minAltitude) { minAltitude = adjAlt; els.minAltValue.textContent = minAltitude; }
+          const goodVertAcc = (c.altitudeAccuracy === null || isNaN(c.altitudeAccuracy) || c.altitudeAccuracy <= 35);
 
-          if (lastStablePoint) {
+          if (!lastStablePoint) {
+            lastStablePoint = { lat: c.latitude, lon: c.longitude, alt: adjAlt };
+            if (goodVertAcc) {
+              maxAltitude = adjAlt; minAltitude = adjAlt;
+              els.maxAltValue.textContent = maxAltitude; els.minAltValue.textContent = minAltitude;
+              updateAltitudeMilestone(adjAlt);
+            }
+            altHistory.push(adjAlt);
+            trackPoints.push({ lat: c.latitude, lon: c.longitude, ele: adjAlt, time: new Date().toISOString() });
+            updateSparkline();
+            updateLiveTrackLayer();
+          } else {
             const dist = haversineMeters(lastStablePoint.lat, lastStablePoint.lon, c.latitude, c.longitude);
             const dAlt = adjAlt - lastStablePoint.alt;
-            if (Math.abs(dAlt) >= 2) {
-              if (dAlt > 0) totalGain += dAlt; else totalLoss += Math.abs(dAlt);
-              els.gainValue.textContent = Math.round(totalGain);
-              els.lossValue.textContent = Math.round(totalLoss);
-            }
+
             if (dist >= 15) {
               totalDistanceM += dist;
               els.distValue.textContent = (totalDistanceM / 1000).toFixed(1);
-              const grade = Math.max(-35, Math.min(35, (dAlt / dist) * 100));
-              els.gradeValue.textContent = grade.toFixed(1);
-              els.rideGradeVal.textContent = Math.round(grade) + '%';
-              updateSlopeBar(grade);
-              lastStablePoint = { lat: c.latitude, lon: c.longitude, alt: adjAlt };
+
+              const maxPlausibleDAlt = Math.max(12, dist * 0.35);
+              if (goodVertAcc && Math.abs(dAlt) <= maxPlausibleDAlt) {
+                if (maxAltitude === null || adjAlt > maxAltitude) { maxAltitude = adjAlt; els.maxAltValue.textContent = maxAltitude; }
+                if (minAltitude === null || adjAlt < minAltitude) { minAltitude = adjAlt; els.minAltValue.textContent = minAltitude; }
+                updateAltitudeMilestone(adjAlt);
+
+                if (Math.abs(dAlt) >= 3) {
+                  if (dAlt > 0) totalGain += dAlt; else totalLoss += Math.abs(dAlt);
+                  els.gainValue.textContent = Math.round(totalGain);
+                  els.lossValue.textContent = Math.round(totalLoss);
+                }
+
+                const grade = Math.max(-35, Math.min(35, (dAlt / dist) * 100));
+                els.gradeValue.textContent = grade.toFixed(1);
+                els.rideGradeVal.textContent = Math.round(grade) + '%';
+                updateSlopeBar(grade);
+
+                altHistory.push(adjAlt);
+                if (altHistory.length > MAX_SPARK) altHistory.shift();
+                updateSparkline();
+
+                lastStablePoint = { lat: c.latitude, lon: c.longitude, alt: adjAlt };
+              } else {
+                lastStablePoint = { lat: c.latitude, lon: c.longitude, alt: lastStablePoint.alt };
+              }
+
+              trackPoints.push({ lat: c.latitude, lon: c.longitude, ele: adjAlt, time: new Date().toISOString() });
+              updateLiveTrackLayer();
             }
-          } else {
-            lastStablePoint = { lat: c.latitude, lon: c.longitude, alt: adjAlt };
           }
-          altHistory.push(adjAlt);
-          if (altHistory.length > MAX_SPARK) altHistory.shift();
-          updateSparkline();
-          trackPoints.push({ lat: c.latitude, lon: c.longitude, ele: adjAlt, time: new Date().toISOString() });
-          updateLiveTrackLayer();
         }
       }
 
@@ -2269,6 +2148,7 @@
       const histArr = isHist ? (rideObj.altHistory || []) : altHistory;
       const dateStr = isHist ? rideObj.date : new Date().toLocaleDateString('tr-TR');
       const rideTitle = isHist && rideObj.name ? rideObj.name : ('SÜRÜŞ ÖZETİ  •  ' + dateStr);
+      const mile = isHist ? (rideObj.milestone || 0) : sessionMilestone;
       const latVal = isHist ? rideObj.lastLat : lastLat;
       const lonVal = isHist ? rideObj.lastLon : lastLon;
       const tempVal = isHist ? rideObj.tempC : currentTempC;
@@ -2290,6 +2170,10 @@
 
       ctx.fillStyle = '#34d399'; ctx.font = 'bold 42px -apple-system, sans-serif'; ctx.fillText('OUTDOOR ALTİMETRE', 90, 170);
       ctx.fillStyle = '#86a39a'; ctx.font = '500 32px -apple-system, sans-serif'; ctx.fillText(rideTitle, 90, 225);
+      if (mile > 0) {
+        ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 30px -apple-system, sans-serif';
+        ctx.fillText('★ ' + mile + ' m EŞİĞİ GEÇİLDİ', 90, 275);
+      }
       ctx.fillStyle = '#86a39a'; ctx.font = '600 30px -apple-system, sans-serif'; ctx.fillText('MAKSİMUM RAKIM', 90, 405);
       ctx.fillStyle = '#ffffff'; ctx.font = '800 170px -apple-system, sans-serif';
       ctx.fillText((maxA !== null && maxA !== undefined ? maxA : '--') + ' m', 90, 575);
@@ -2368,6 +2252,7 @@
       const isOn = document.body.classList.toggle('ride-mode');
       els.rideModeBtn.classList.toggle('on', isOn);
       els.rideModeBtn.textContent = isOn ? 'Sürüş Modu: Açık' : 'Sürüş Modu: Kapalı';
+      updateRideClock();
     });
 
     els.dayThemeBtn.addEventListener('click', () => {
@@ -2379,6 +2264,8 @@
     els.calibrateBtn.addEventListener('click', () => {
       if (rawAlt === null || demElevation === null) { els.errorMsg.textContent = 'Önce GPS ve DEM verisi bekleniyor.'; return; }
       altOffset = demElevation - rawAlt;
+      manualCalibrated = true;
+      autoCalibrated = true;
       els.offsetVal.textContent = (altOffset > 0 ? '+' : '') + Math.round(altOffset) + ' m';
       els.offsetBadge.style.display = 'inline-flex';
       els.altSourceLabel.textContent = 'Kalibreli Rakım (GPS + DEM)';
@@ -2404,7 +2291,7 @@
     els.savePointBtn.addEventListener('click', () => {
       if (currentAlt === null || lastLat === null) { els.errorMsg.textContent = 'Önce GPS verisi alınmalı.'; return; }
       savedLogs.unshift({
-        alt: currentAlt, qnh: lastQnh, lat: lastLat.toFixed(5), lon: lastLon.toFixed(5),
+        alt: currentAlt, tag: selectedPinTag, qnh: lastQnh, lat: lastLat.toFixed(5), lon: lastLon.toFixed(5),
         time: new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
       });
       localStorage.setItem('altimetre_logs', JSON.stringify(savedLogs));
@@ -2416,9 +2303,12 @@
     els.exportGpxBtn.addEventListener('click', () => { exportGpx(); });
 
     setInterval(updateSunCountdown, 60000);
+    setInterval(updateRideClock, 15000);
+    updateRideClock();
     updateRecUI();
     renderFavRoutes();
     renderRideHistory();
+    renderLifetimeStats();
     renderLogs();
     if ('geolocation' in navigator) {
       setStatus('', 'Aranıyor...');
