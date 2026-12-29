@@ -128,6 +128,29 @@
     #map, #routeMap { width: 100%; height: 195px; border-radius: 16px; border: 1px solid var(--glass-border-subtle); background: #0d1614; z-index: 1; }
     #routeMap { height: 215px; }
 
+    .map-box { position: relative; }
+    .map-fs-btn {
+      position: absolute; top: 10px; right: 10px; z-index: 1001;
+      background: rgba(10, 18, 16, 0.88); color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 10px;
+      padding: 7px 11px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; backdrop-filter: blur(8px);
+    }
+    .map-box.fullscreen {
+      position: fixed !important; inset: 0 !important; z-index: 9999 !important;
+      background: var(--bg); padding: 0;
+    }
+    .map-box.fullscreen #map,
+    .map-box.fullscreen #routeMap {
+      height: 100dvh !important; width: 100vw !important;
+      border-radius: 0 !important; border: none !important;
+    }
+    .map-box.fullscreen .map-fs-btn {
+      top: calc(env(safe-area-inset-top, 12px) + 12px);
+      right: 12px; padding: 9px 14px; font-size: 0.85rem;
+      background: rgba(10, 18, 16, 0.94); color: var(--text);
+    }
+
     /* Rota Planlama Inputları */
     .route-inputs { display: flex; flex-direction: column; gap: 8px; }
     .input-row { display: flex; gap: 6px; }
@@ -337,7 +360,10 @@
         </div>
       </div>
 
-      <div id="routeMap"></div>
+      <div class="map-box" id="routeMapBox">
+        <button class="map-fs-btn" type="button" onclick="toggleMapFullscreen('routeMapBox', routeMap, this)">⛶ Büyüt</button>
+        <div id="routeMap"></div>
+      </div>
       <div class="helper-note">İpucu: Haritaya dokunarak varış noktasını doğrudan seçebilirsin.</div>
 
       <div class="grid" id="routeSummaryGrid" style="display:none;">
@@ -352,7 +378,10 @@
 
     <!-- KAYIT & HARİTA -->
     <section class="tab-panel" id="tab-logs">
-      <div id="map"></div>
+      <div class="map-box" id="logMapBox">
+        <button class="map-fs-btn" type="button" onclick="toggleMapFullscreen('logMapBox', map, this)">⛶ Büyüt</button>
+        <div id="map"></div>
+      </div>
       <div class="actions">
         <button class="action-btn btn-primary" id="savePointBtn">+ Noktayı Kaydet</button>
         <button class="action-btn btn-sky" id="shareCardBtn">Özet Kartı İndir</button>
@@ -411,6 +440,18 @@
       rtDur: getEl('rtDur'), rtElevRange: getEl('rtElevRange'), rtMinFeels: getEl('rtMinFeels'),
       routePointsList: getEl('routePointsList')
     };
+
+    // Tam Ekran Harita Geçişi
+    function toggleMapFullscreen(boxId, leafletMap, btn) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      const isFull = box.classList.toggle('fullscreen');
+      btn.textContent = isFull ? '✕ Kapat' : '⛶ Büyüt';
+      document.body.style.overflow = isFull ? 'hidden' : '';
+      if (leafletMap) {
+        setTimeout(() => { leafletMap.invalidateSize(); }, 180);
+      }
+    }
 
     // Kayıt Haritası
     let map = null, userMarker = null, logMarkers = [];
@@ -614,7 +655,7 @@
 
       try {
         const start = startOverride || selectedStartCoord || await geocodePlace(els.routeStartInput.value);
-        if (!startOverride && !endOverride) await new Promise(r => setTimeout(r, 1100)); // Nominatim 1 req/sn limiti için
+        if (!startOverride && !endOverride) await new Promise(r => setTimeout(r, 1100));
         const end = endOverride || selectedEndCoord || await geocodePlace(els.routeEndInput.value);
 
         const osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' + start.lon + ',' + start.lat + ';' + end.lon + ',' + end.lat + '?overview=full&geometries=geojson';
@@ -624,11 +665,10 @@
         if (!rData.routes || !rData.routes.length) throw new Error('Karayolu rotası bulunamadı');
 
         const route = rData.routes[0];
-        const coords = route.geometry.coordinates; // [lon, lat]
+        const coords = route.geometry.coordinates;
         const totalKm = route.distance / 1000;
         const totalMin = Math.round(route.duration / 60);
 
-        // Haritada çiz
         if (routeLineLayer) routeMap.removeLayer(routeLineLayer);
         routeMarkers.forEach(m => routeMap.removeLayer(m));
         routeMarkers = [];
@@ -637,7 +677,6 @@
         routeLineLayer = L.polyline(latLngs, { color: '#34d399', weight: 4, opacity: 0.9 }).addTo(routeMap);
         routeMap.fitBounds(routeLineLayer.getBounds(), { padding: [22, 22] });
 
-        // 7 eşit aralıklı kontrol noktası
         const SAMPLE_COUNT = 7;
         const samples = [];
         for (let i = 0; i < SAMPLE_COUNT; i++) {
@@ -651,7 +690,6 @@
           });
         }
 
-        // Open-Meteo toplu istek (tek çağrıda tüm rota)
         const lats = samples.map(s => s.lat.toFixed(4)).join(',');
         const lons = samples.map(s => s.lon.toFixed(4)).join(',');
         const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats + '&longitude=' + lons + '&current=temperature_2m,apparent_temperature,dew_point_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation';
