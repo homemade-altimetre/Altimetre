@@ -1576,7 +1576,7 @@
         ctx.fillText('Hava: ' + tempVal.toFixed(1) + '°C  •  QNH: ' + (qnhVal || '--') + ' hPa', 90, 1715);
       }
       ctx.fillStyle = 'rgba(52, 211, 153, 0.7)'; ctx.font = '600 26px -apple-system, sans-serif';
-      ctx.fillText('kayraduzdizen-afk.github.io/Altimetre', 90, 1825);
+      ctx.fillText('homemade-altimetre.github.io/Altimetre', 90, 1825);
 
       const url = canvas.toDataURL('image/png');
       const a = document.createElement('a'); a.href = url; a.download = 'altimetre-ozet-' + new Date().toISOString().slice(0, 10) + '.png'; a.click();
