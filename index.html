@@ -64,6 +64,8 @@
     body.day-theme .text-input { background: #ffffff; color: #062119; }
     body.day-theme .map-ctrl-btn { background: rgba(255, 255, 255, 0.95); color: #047857; }
     body.day-theme .map-ctrl-btn.active { background: #047857; color: #ffffff; }
+    body.day-theme .radar-bar { background: rgba(255, 255, 255, 0.94); color: #062119; border-color: rgba(3, 105, 161, 0.35); }
+    body.day-theme .radar-play-btn { background: #0369a1; color: #ffffff; }
     body.day-theme .rec-bar.recording { background: #d1fae5; }
     body.day-theme .rec-bar.paused { background: #fef3c7; }
     body.day-theme .ride-act-btn { background: rgba(6, 33, 25, 0.06); }
@@ -228,7 +230,7 @@
     }
     .hourly-strip::-webkit-scrollbar { display: none; }
     .hourly-chip {
-      flex: 0 0 68px;
+      flex: 0 0 78px;
       background: rgba(10, 18, 16, 0.62);
       border: 1px solid var(--glass-border-subtle);
       border-radius: 12px;
@@ -236,13 +238,16 @@
       text-align: center;
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 3px;
       font-variant-numeric: tabular-nums;
     }
-    .hc-time { font-size: 0.66rem; font-weight: 700; color: var(--muted); }
-    .hc-temp { font-size: 0.96rem; font-weight: 800; color: var(--text); }
-    .hc-meta { font-size: 0.62rem; color: var(--sky); font-weight: 600; }
-    .hc-wind { font-size: 0.6rem; color: var(--muted); }
+    .hc-time { font-size: 0.64rem; font-weight: 700; color: var(--muted); }
+    .hc-icon { font-size: 1.05rem; line-height: 1.1; }
+    .hc-temp { font-size: 0.94rem; font-weight: 800; color: var(--text); }
+    .hc-meta { font-size: 0.6rem; color: var(--sky); font-weight: 600; white-space: nowrap; }
+    .hc-wind { font-size: 0.59rem; color: var(--muted); display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+    .hc-wind-arrow { display: inline-block; color: var(--emerald); font-size: 0.72rem; line-height: 1; font-weight: 800; }
 
     .pin-tags {
       display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
@@ -300,6 +305,26 @@
     }
     .map-ctrl-btn.active { background: var(--emerald); color: #052016; }
     .map-ctrl-btn.radar-on { background: var(--sky); color: #062133; border-color: var(--sky); }
+
+    .radar-bar {
+      position: absolute; bottom: 22px; left: 10px; z-index: 1001;
+      display: none; align-items: center; gap: 7px;
+      background: rgba(10, 18, 16, 0.9); color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 999px;
+      padding: 4px 10px 4px 5px; backdrop-filter: blur(8px);
+      font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .radar-bar.show { display: flex; }
+    .radar-play-btn {
+      width: 24px; height: 24px; border-radius: 50%; border: none;
+      background: var(--sky); color: #062133; font-size: 0.7rem; font-weight: 800;
+      cursor: pointer; display: grid; place-items: center;
+    }
+    .map-box.fullscreen .radar-bar {
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 26px);
+      left: 12px; padding: 6px 12px 6px 6px; font-size: 0.78rem;
+    }
+
     .map-box.fullscreen {
       position: fixed !important; inset: 0 !important; z-index: 9999 !important;
       background: var(--bg); padding: 0;
@@ -779,6 +804,10 @@
           <button class="map-ctrl-btn" id="routeTopoBtn" type="button" onclick="toggleMapLayer('route')">Topo</button>
           <button class="map-ctrl-btn" type="button" onclick="toggleMapFullscreen('routeMapBox', routeMap, this)">⛶ Büyüt</button>
         </div>
+        <div class="radar-bar" id="routeRadarBar">
+          <button class="radar-play-btn" id="routeRadarPlayBtn" type="button" onclick="toggleRadarPlay('route')">⏸</button>
+          <span id="routeRadarTime">--:--</span>
+        </div>
         <div id="routeMap"></div>
       </div>
       <div class="helper-note">İpucu: Haritaya dokunarak varış noktasını doğrudan seçebilirsin.</div>
@@ -818,6 +847,10 @@
           <button class="map-ctrl-btn" id="logRadarBtn" type="button" onclick="toggleRadar('log')">Radar</button>
           <button class="map-ctrl-btn" id="logTopoBtn" type="button" onclick="toggleMapLayer('log')">Topo</button>
           <button class="map-ctrl-btn" type="button" onclick="toggleMapFullscreen('logMapBox', map, this)">⛶ Büyüt</button>
+        </div>
+        <div class="radar-bar" id="logRadarBar">
+          <button class="radar-play-btn" id="logRadarPlayBtn" type="button" onclick="toggleRadarPlay('log')">⏸</button>
+          <span id="logRadarTime">--:--</span>
         </div>
         <div id="map"></div>
       </div>
@@ -989,10 +1022,13 @@
 
     let logIsTopo = false, routeIsTopo = false;
     let logTileLayer = null, routeTileLayer = null;
-    let logRadarLayer = null, routeRadarLayer = null;
-    let logRadarOn = false, routeRadarOn = false;
     let followUser = true;
     let selectedPinTag = 'Genel';
+
+    const radarStates = {
+      log: { on: false, frames: [], layers: [], idx: 0, timer: null, playing: false },
+      route: { on: false, frames: [], layers: [], idx: 0, timer: null, playing: false }
+    };
 
     document.querySelectorAll('#pinTagsBar .pin-tag-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1002,43 +1038,88 @@
       });
     });
 
-    async function fetchLatestRadarUrl() {
-      const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
-      if (!res.ok) throw new Error('Radar verisi alınamadı');
-      const data = await res.json();
-      const past = (data.radar && data.radar.past) ? data.radar.past : [];
-      if (!past.length) throw new Error('Güncel radar karesi bulunamadı');
-      const latest = past[past.length - 1];
-      return data.host + latest.path + '/512/{z}/{x}/{y}/2/1_1.png';
+    function showRadarFrame(which, idx) {
+      const st = radarStates[which];
+      if (!st.layers.length) return;
+      st.idx = ((idx % st.layers.length) + st.layers.length) % st.layers.length;
+      st.layers.forEach((l, i) => l.setOpacity(i === st.idx ? 0.58 : 0));
+      const frame = st.frames[st.idx];
+      const timeEl = getEl(which === 'log' ? 'logRadarTime' : 'routeRadarTime');
+      if (timeEl && frame && frame.time) {
+        const d = new Date(frame.time * 1000);
+        timeEl.textContent = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      }
+    }
+
+    function stopRadarTimer(which) {
+      const st = radarStates[which];
+      if (st.timer) { clearInterval(st.timer); st.timer = null; }
+      st.playing = false;
+      const playBtn = getEl(which === 'log' ? 'logRadarPlayBtn' : 'routeRadarPlayBtn');
+      if (playBtn) playBtn.textContent = '▶';
+    }
+
+    function startRadarTimer(which) {
+      const st = radarStates[which];
+      stopRadarTimer(which);
+      if (st.layers.length < 2) return;
+      st.playing = true;
+      const playBtn = getEl(which === 'log' ? 'logRadarPlayBtn' : 'routeRadarPlayBtn');
+      if (playBtn) playBtn.textContent = '⏸';
+      st.timer = setInterval(() => {
+        showRadarFrame(which, st.idx + 1);
+      }, 650);
+    }
+
+    function toggleRadarPlay(which) {
+      const st = radarStates[which];
+      if (!st.on || !st.layers.length) return;
+      if (st.playing) stopRadarTimer(which);
+      else startRadarTimer(which);
     }
 
     async function toggleRadar(which) {
       const isLog = which === 'log';
       const targetMap = isLog ? map : routeMap;
       const btn = getEl(isLog ? 'logRadarBtn' : 'routeRadarBtn');
+      const bar = getEl(isLog ? 'logRadarBar' : 'routeRadarBar');
+      const st = radarStates[which];
+
       if (!targetMap || typeof L === 'undefined') {
         els.errorMsg.textContent = 'Radar için haritanın açılması bekleniyor.';
         return;
       }
-      if (isLog && logRadarOn) {
-        if (logRadarLayer) targetMap.removeLayer(logRadarLayer);
-        logRadarLayer = null; logRadarOn = false;
+
+      if (st.on) {
+        stopRadarTimer(which);
+        st.layers.forEach(l => targetMap.removeLayer(l));
+        st.layers = []; st.frames = []; st.on = false; st.idx = 0;
         btn.classList.remove('radar-on');
+        bar.classList.remove('show');
         return;
       }
-      if (!isLog && routeRadarOn) {
-        if (routeRadarLayer) targetMap.removeLayer(routeRadarLayer);
-        routeRadarLayer = null; routeRadarOn = false;
-        btn.classList.remove('radar-on');
-        return;
-      }
+
       try {
         els.errorMsg.textContent = '';
-        const tileUrl = await fetchLatestRadarUrl();
-        const layer = L.tileLayer(tileUrl, { opacity: 0.58, zIndex: 400, maxNativeZoom: 7, maxZoom: 18, attribution: '&copy; RainViewer' }).addTo(targetMap);
-        if (isLog) { logRadarLayer = layer; logRadarOn = true; }
-        else { routeRadarLayer = layer; routeRadarOn = true; }
+        const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
+        if (!res.ok) throw new Error('Radar verisi alınamadı');
+        const data = await res.json();
+        const past = (data.radar && data.radar.past) ? data.radar.past : [];
+        if (!past.length) throw new Error('Güncel radar karesi bulunamadı');
+
+        st.frames = past;
+        st.layers = past.map(frame => {
+          const url = data.host + frame.path + '/512/{z}/{x}/{y}/2/1_1.png';
+          return L.tileLayer(url, {
+            opacity: 0, zIndex: 400, maxNativeZoom: 7, maxZoom: 18,
+            attribution: '&copy; RainViewer'
+          }).addTo(targetMap);
+        });
+        st.on = true;
         btn.classList.add('radar-on');
+        bar.classList.add('show');
+        showRadarFrame(which, st.layers.length - 1);
+        startRadarTimer(which);
       } catch (e) {
         els.errorMsg.textContent = 'Yağış radarı yüklenemedi: ' + e.message;
       }
@@ -1597,10 +1678,28 @@
       els.statusText.textContent = text;
     }
 
-    function degToCompass(deg) {
+    function degToShortCompass(deg) {
       const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
+      return dirs[Math.round((Math.round(deg) % 360) / 45) % 8];
+    }
+
+    function degToCompass(deg) {
       const d = Math.round(deg) % 360;
-      return dirs[Math.round(d / 45) % 8] + ' (' + d + '°)';
+      return degToShortCompass(d) + ' (' + d + '°)';
+    }
+
+    function getWeatherIcon(code, snowfall) {
+      if (typeof snowfall === 'number' && snowfall > 0) return '❄️';
+      if (code === 0) return '☀️';
+      if (code === 1 || code === 2) return '⛅';
+      if (code === 3) return '☁️';
+      if (code === 45 || code === 48) return '🌫️';
+      if (code >= 51 && code <= 57) return '🌦️';
+      if ((code >= 61 && code <= 65) || (code >= 80 && code <= 82)) return '🌧️';
+      if (code === 66 || code === 67) return '🌨️';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '❄️';
+      if (code >= 95 && code <= 99) return '⛈️';
+      return '☁️';
     }
 
     function calcWindChill(tempC, kmh) {
@@ -1773,12 +1872,24 @@
         const hh = t.slice(11, 16);
         const temp = (hourly.temperature_2m && typeof hourly.temperature_2m[i] === 'number') ? hourly.temperature_2m[i].toFixed(0) + '°' : '--';
         const pop = (hourly.precipitation_probability && typeof hourly.precipitation_probability[i] === 'number') ? hourly.precipitation_probability[i] : 0;
+        const snow = (hourly.snowfall && typeof hourly.snowfall[i] === 'number') ? hourly.snowfall[i] : 0;
+        const wCode = (hourly.weather_code && typeof hourly.weather_code[i] === 'number') ? hourly.weather_code[i] : 3;
+        const icon = getWeatherIcon(wCode, snow);
         const wind = (hourly.wind_speed_10m && typeof hourly.wind_speed_10m[i] === 'number') ? Math.round(hourly.wind_speed_10m[i]) : '--';
+        const wDir = (hourly.wind_direction_10m && typeof hourly.wind_direction_10m[i] === 'number') ? hourly.wind_direction_10m[i] : null;
+        const arrowRot = wDir !== null ? ((wDir + 180) % 360) : 0;
+        const shortDir = wDir !== null ? degToShortCompass(wDir) : '';
+        const precipTxt = snow > 0 ? ('%' + pop + ' kar') : ('%' + pop + ' yağ');
+        const windHtml = wDir !== null
+          ? '<span class="hc-wind">' + wind + ' <span class="hc-wind-arrow" style="transform:rotate(' + arrowRot + 'deg)">↑</span>' + shortDir + '</span>'
+          : '<span class="hc-wind">' + wind + ' km/s</span>';
+
         return '<div class="hourly-chip">'
           + '<span class="hc-time">' + (k === 0 ? 'Şimdi' : hh) + '</span>'
+          + '<span class="hc-icon">' + icon + '</span>'
           + '<span class="hc-temp">' + temp + '</span>'
-          + '<span class="hc-meta">%' + pop + ' yağ</span>'
-          + '<span class="hc-wind">' + wind + ' km/s</span>'
+          + '<span class="hc-meta">' + precipTxt + '</span>'
+          + windHtml
           + '</div>';
       }).join('');
     }
@@ -1974,7 +2085,7 @@
       try {
         const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(5) + '&longitude=' + lon.toFixed(5)
           + '&current=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m'
-          + '&hourly=temperature_2m,precipitation_probability,wind_speed_10m'
+          + '&hourly=temperature_2m,precipitation_probability,snowfall,weather_code,wind_speed_10m,wind_direction_10m'
           + '&daily=sunrise,sunset&timezone=auto&forecast_days=2';
         const res = await fetch(url);
         if (!res.ok) throw new Error('API yanıt vermedi');
@@ -2117,9 +2228,8 @@
 
       if (c.heading !== null && !isNaN(c.heading)) {
         currentHeadingDeg = c.heading;
-        const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
         const d = Math.round(c.heading) % 360;
-        const card = dirs[Math.round(d / 45) % 8];
+        const card = degToShortCompass(d);
         els.compassValue.textContent = d + '°';
         els.compassCard.textContent = card;
         els.rideHeadingPill.textContent = card + ' ' + d + '°';
@@ -2146,6 +2256,7 @@
       const lVal = isHist ? rideObj.loss : Math.round(totalLoss);
       const minCh = isHist ? rideObj.minChill : minRideChill;
       const histArr = isHist ? (rideObj.altHistory || []) : altHistory;
+      const trackArr = isHist ? (rideObj.track || []) : trackPoints;
       const dateStr = isHist ? rideObj.date : new Date().toLocaleDateString('tr-TR');
       const rideTitle = isHist && rideObj.name ? rideObj.name : ('SÜRÜŞ ÖZETİ  •  ' + dateStr);
       const mile = isHist ? (rideObj.milestone || 0) : sessionMilestone;
@@ -2178,20 +2289,61 @@
       ctx.fillStyle = '#ffffff'; ctx.font = '800 170px -apple-system, sans-serif';
       ctx.fillText((maxA !== null && maxA !== undefined ? maxA : '--') + ' m', 90, 575);
 
+      const hasTrack = trackArr && trackArr.length >= 2;
+      const elevBoxW = hasTrack ? 550 : 900;
+
       ctx.fillStyle = 'rgba(19, 31, 28, 0.85)'; ctx.strokeStyle = 'rgba(52, 211, 153, 0.28)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(90, 645, 900, 280, 32); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#86a39a'; ctx.font = '600 26px -apple-system, sans-serif'; ctx.fillText('İRTİFA PROFİLİ', 135, 700);
+      ctx.beginPath(); ctx.roundRect(90, 645, elevBoxW, 280, 32); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#86a39a'; ctx.font = '600 26px -apple-system, sans-serif'; ctx.fillText('İRTİFA PROFİLİ', 130, 700);
 
       if (histArr.length >= 2) {
         const minV = Math.min.apply(null, histArr), maxV = Math.max.apply(null, histArr), rng = Math.max(maxV - minV, 5);
-        ctx.beginPath(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 6;
+        const plotW = elevBoxW - 80;
+        ctx.beginPath(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         histArr.forEach((val, idx) => {
-          const x = 135 + (idx / (histArr.length - 1)) * 810, y = 885 - ((val - minV) / rng) * 145;
+          const x = 130 + (idx / (histArr.length - 1)) * plotW, y = 885 - ((val - minV) / rng) * 145;
           if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
       } else {
-        ctx.fillStyle = '#86a39a'; ctx.font = '500 32px -apple-system, sans-serif'; ctx.fillText('Yeterli rota noktası henüz birikmedi', 135, 810);
+        ctx.fillStyle = '#86a39a'; ctx.font = '500 28px -apple-system, sans-serif'; ctx.fillText('Yeterli veri yok', 130, 810);
+      }
+
+      if (hasTrack) {
+        const tx = 665, ty = 645, tw = 325, th = 280, pad = 28;
+        ctx.fillStyle = 'rgba(19, 31, 28, 0.85)'; ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(tx, ty, tw, th, 32); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#86a39a'; ctx.font = '600 26px -apple-system, sans-serif'; ctx.fillText('ROTA İZİ', tx + 32, ty + 55);
+
+        const lats = trackArr.map(p => p.lat);
+        const lons = trackArr.map(p => p.lon);
+        const minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+        const minLon = Math.min.apply(null, lons), maxLon = Math.max.apply(null, lons);
+        const avgLatRad = ((minLat + maxLat) / 2) * Math.PI / 180;
+        const cosLat = Math.cos(avgLatRad) || 1;
+        const dLonScaled = Math.max((maxLon - minLon) * cosLat, 0.0005);
+        const dLat = Math.max(maxLat - minLat, 0.0005);
+        const areaX = tx + pad, areaY = ty + 78, areaW = tw - pad * 2, areaH = th - 102;
+        const scale = Math.min(areaW / dLonScaled, areaH / dLat);
+        const offX = areaX + (areaW - dLonScaled * scale) / 2;
+        const offY = areaY + (areaH - dLat * scale) / 2;
+
+        const proj = p => [
+          offX + (p.lon - minLon) * cosLat * scale,
+          offY + (maxLat - p.lat) * scale
+        ];
+
+        ctx.beginPath(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        trackArr.forEach((p, idx) => {
+          const [px, py] = proj(p);
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        const [sx, sy] = proj(trackArr[0]);
+        const [ex, ey] = proj(trackArr[trackArr.length - 1]);
+        ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ex, ey, 8, 0, Math.PI * 2); ctx.fill();
       }
 
       const cards = [
@@ -2319,9 +2471,8 @@
           if (e.alpha !== null && e.absolute) {
             const heading = (360 - e.alpha) % 360;
             currentHeadingDeg = heading;
-            const dirs = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
             const d = Math.round(heading) % 360;
-            const card = dirs[Math.round(d / 45) % 8];
+            const card = degToShortCompass(d);
             els.compassValue.textContent = d + '°';
             els.compassCard.textContent = card;
             els.rideHeadingPill.textContent = card + ' ' + d + '°';
