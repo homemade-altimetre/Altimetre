@@ -192,7 +192,7 @@
     .chart-header { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
     .sparkline { width: 100%; height: 48px; display: block; }
 
-    .compass-bar { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 12px; padding: 8px 13px; display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); }
+    .compass-bar { background: var(--glass); border: 1px solid var(--glass-border-subtle); border-radius: 12px; padding: 8px 13px; display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); cursor: pointer; }
     .compass-dir { color: var(--emerald); font-weight: 700; font-variant-numeric: tabular-nums; }
 
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
@@ -668,7 +668,7 @@
       <div class="alert-box alert-ice" id="iceAlertCockpit"></div>
       <div class="alert-box alert-fog" id="fogAlertCockpit"></div>
 
-      <div class="compass-bar hide-in-ride">
+      <div class="compass-bar hide-in-ride" id="compassBar" title="iPhone'da pusula izni vermek için dokun">
         <span>PUSULA / YÖN</span>
         <span class="compass-dir" id="compassValue">--°</span>
         <span id="compassCard">--</span>
@@ -1019,6 +1019,12 @@
       if (errEl) errEl.textContent = 'Hata: ' + e.message;
     });
 
+    function escHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
     const getEl = (id) => document.getElementById(id);
     const els = {
       statusDot: getEl('statusDot'), statusText: getEl('statusText'),
@@ -1035,7 +1041,7 @@
       rideMilestonePill: getEl('rideMilestonePill'), coordsShort: getEl('coordsShort'),
       gainValue: getEl('gainValue'), lossValue: getEl('lossValue'),
       maxAltValue: getEl('maxAltValue'), minAltValue: getEl('minAltValue'),
-      compassValue: getEl('compassValue'), compassCard: getEl('compassCard'),
+      compassBar: getEl('compassBar'), compassValue: getEl('compassValue'), compassCard: getEl('compassCard'),
       sparkLine: getEl('sparkLine'), sparkArea: getEl('sparkArea'),
       chartRange: getEl('chartRange'),
       rideSuitabilityCard: getEl('rideSuitabilityCard'),
@@ -1105,6 +1111,7 @@
     let logTileLayer = null, routeTileLayer = null;
     let followUser = true;
     let selectedPinTag = 'Genel';
+    let lastNominatimTs = 0;
 
     const radarStates = {
       log: { on: false, frames: [], layers: [], idx: 0, timer: null, playing: false },
@@ -1275,8 +1282,8 @@
       logMarkers.forEach(m => map.removeLayer(m));
       logMarkers = [];
       savedLogs.forEach(log => {
-        const tagPrefix = log.tag && log.tag !== 'Genel' ? ('[' + log.tag + '] ') : '';
-        const m = L.marker([parseFloat(log.lat), parseFloat(log.lon)]).addTo(map).bindPopup('<b>' + tagPrefix + log.alt + ' m</b><br>' + log.time);
+        const tagPrefix = log.tag && log.tag !== 'Genel' ? ('[' + escHtml(log.tag) + '] ') : '';
+        const m = L.marker([parseFloat(log.lat), parseFloat(log.lon)]).addTo(map).bindPopup('<b>' + tagPrefix + escHtml(log.alt) + ' m</b><br>' + escHtml(log.time));
         logMarkers.push(m);
       });
     }
@@ -1334,7 +1341,7 @@
     function renderFavRoutes() {
       if (!favRoutes.length) { els.favRoutesBar.innerHTML = ''; return; }
       els.favRoutesBar.innerHTML = favRoutes.map((r, i) =>
-        '<div class="fav-chip" onclick="loadFavRoute(' + i + ')"><span>' + r.name + '</span><span class="fav-del" onclick="event.stopPropagation(); deleteFavRoute(' + i + ')">✕</span></div>'
+        '<div class="fav-chip" onclick="loadFavRoute(' + i + ')"><span>' + escHtml(r.name) + '</span><span class="fav-del" onclick="event.stopPropagation(); deleteFavRoute(' + i + ')">✕</span></div>'
       ).join('');
     }
 
@@ -1372,7 +1379,7 @@
     let rawAlt = null, smoothedRawAlt = null, altOffset = 0, currentAlt = null, demElevation = null;
     let autoCalibrated = false, manualCalibrated = false;
     let currentTempC = null, currentDewPointC = null, currentWindKmh = 0, currentWindGustKmh = 0, currentWindDirDeg = null;
-    let currentVisibilityKm = null, currentPrecipMm = 0, currentWxCode = null;
+    let currentVisibilityKm = null, currentPrecipMm = 0, currentWxCode = null, currentSnowfall = 0;
     let currentHeadingDeg = null, currentSpeedKmh = 0, maxSpeedKmh = 0, minRideChill = null;
     let sunsetIso = null, sunriseIso = null;
     let maxAltitude = null, minAltitude = null, totalGain = 0, totalLoss = 0, totalDistanceM = 0;
@@ -1537,8 +1544,10 @@
         return;
       }
       els.rideHistoryList.innerHTML = rideHistory.map((r, i) => {
-        const titleTxt = r.name ? (r.name + ' • ' + r.distKm.toFixed(1) + ' km') : (r.date + ' • ' + r.distKm.toFixed(1) + ' km');
-        const dateSub = r.name ? (r.date + ' • ') : '';
+        const safeName = escHtml(r.name);
+        const safeDate = escHtml(r.date);
+        const titleTxt = safeName ? (safeName + ' • ' + r.distKm.toFixed(1) + ' km') : (safeDate + ' • ' + r.distKm.toFixed(1) + ' km');
+        const dateSub = safeName ? (safeDate + ' • ') : '';
         const mileTag = r.milestone ? (' <span class="risk-tag risk-mile">★ ' + r.milestone + 'm</span>') : '';
         return '<div class="log-item col">'
           + '<div class="log-main">'
@@ -1688,6 +1697,15 @@
       }
     }
 
+    async function releaseWakeLock() {
+      wakeLockDesired = false;
+      if (wakeLock) {
+        try { await wakeLock.release(); } catch (e) {}
+        wakeLock = null;
+      }
+      setWakeLockUI(false);
+    }
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && wakeLockDesired && !wakeLock) {
         requestWakeLock();
@@ -1778,7 +1796,14 @@
       if (els.rideNameInput.value.trim() && rideHistory.length && !rideHistory[0].name) applyModalRideName();
       downloadSummaryCard(rideHistory[0] || null);
     });
-    els.modalGpxBtn.addEventListener('click', () => { exportGpx(); });
+    els.modalGpxBtn.addEventListener('click', () => {
+      const latest = rideHistory[0];
+      if (latest && latest.track && latest.track.length >= 2) {
+        exportGpx(latest.track, 'altimetre-surus-' + (latest.id || 'kayit') + '.gpx');
+      } else {
+        exportGpx();
+      }
+    });
 
     function setStatus(state, text) {
       els.statusDot.className = 'dot ' + state;
@@ -1844,7 +1869,7 @@
       if (currentWindGustKmh >= 45) risks.push('sert rüzgar hamlesi (' + Math.round(currentWindGustKmh) + ' km/s)');
       else if (currentWindGustKmh >= 30 || currentWindKmh >= 22) cautions.push('rüzgarlı (' + Math.round(currentWindGustKmh || currentWindKmh) + ' km/s hamle)');
 
-      if (currentPrecipMm >= 1.5 || (currentWxCode >= 71 && currentWxCode <= 77) || currentWxCode >= 95) risks.push('yoğun yağış/fırtına');
+      if (currentPrecipMm >= 1.5 || currentSnowfall > 0 || (currentWxCode >= 71 && currentWxCode <= 77) || currentWxCode >= 95) risks.push('yoğun yağış/kar/fırtına');
       else if (currentPrecipMm > 0 || (currentWxCode >= 51 && currentWxCode <= 67) || (currentWxCode >= 80 && currentWxCode <= 82)) cautions.push('yağışlı/ıslak asfalt');
 
       if (currentDewPointC !== null && (currentTempC - currentDewPointC) <= 2.0 && !risks.some(r => r.includes('görüş'))) {
@@ -2009,8 +2034,8 @@
         refreshMapPins(); return;
       }
       els.logList.innerHTML = savedLogs.map((log, i) => {
-        const tagBadge = (log.tag && log.tag !== 'Genel') ? (' <span class="risk-tag risk-ok">' + log.tag + '</span>') : '';
-        return '<div class="log-item"><div class="log-main"><div class="log-title">' + log.alt + ' m' + (log.qnh ? ' • ' + log.qnh + ' hPa' : '') + tagBadge + '</div><div class="log-meta">' + log.time + ' • ' + log.lat + ', ' + log.lon + '</div></div><button class="log-del" onclick="deleteLog(' + i + ')">Sil</button></div>';
+        const tagBadge = (log.tag && log.tag !== 'Genel') ? (' <span class="risk-tag risk-ok">' + escHtml(log.tag) + '</span>') : '';
+        return '<div class="log-item"><div class="log-main"><div class="log-title">' + escHtml(log.alt) + ' m' + (log.qnh ? ' • ' + escHtml(log.qnh) + ' hPa' : '') + tagBadge + '</div><div class="log-meta">' + escHtml(log.time) + ' • ' + escHtml(log.lat) + ', ' + escHtml(log.lon) + '</div></div><button class="log-del" onclick="deleteLog(' + i + ')">Sil</button></div>';
       }).join('');
       refreshMapPins();
     }
@@ -2021,15 +2046,20 @@
       renderLogs();
     };
 
-    function renderHourlyForecast(hourly) {
+    function renderHourlyForecast(hourly, apiCurrentTime) {
       if (!hourly || !hourly.time || !hourly.time.length) return;
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const curKey = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + 'T' + pad(now.getHours()) + ':00';
+      let curKey = '';
+      if (apiCurrentTime && typeof apiCurrentTime === 'string' && apiCurrentTime.length >= 13) {
+        curKey = apiCurrentTime.slice(0, 13) + ':00';
+      } else {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        curKey = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + 'T' + pad(now.getHours()) + ':00';
+      }
       let startIdx = hourly.time.indexOf(curKey);
       if (startIdx < 0) startIdx = 0;
 
-      // Gerçek 3 saatlik basınç eğilimi
+      // Gerçek 3 saatlik basınç eğilimi (past_days=1 sayesinde 00:00–02:59 arası da çalışır)
       if (hourly.pressure_msl && startIdx >= 3 && typeof hourly.pressure_msl[startIdx] === 'number' && typeof hourly.pressure_msl[startIdx - 3] === 'number') {
         const pDiff = hourly.pressure_msl[startIdx] - hourly.pressure_msl[startIdx - 3];
         const sign = pDiff > 0 ? '+' : '';
@@ -2075,12 +2105,18 @@
       }).join('');
     }
 
-    function renderDailyForecast(daily) {
+    function renderDailyForecast(daily, todayStr) {
       if (!daily || !daily.time || !daily.time.length) return;
       const dayNames = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
-      els.dailyForecastList.innerHTML = daily.time.map((dateStr, i) => {
+      let startIdx = todayStr ? daily.time.indexOf(todayStr) : 0;
+      if (startIdx < 0) startIdx = 0;
+      const endIdx = Math.min(daily.time.length, startIdx + 7);
+      const rows = [];
+      for (let i = startIdx; i < endIdx; i++) {
+        const k = i - startIdx;
+        const dateStr = daily.time[i];
         const d = new Date(dateStr + 'T12:00:00');
-        const label = i === 0 ? 'Bugün' : (i === 1 ? 'Yarın' : dayNames[d.getDay()] + ' ' + d.getDate());
+        const label = k === 0 ? 'Bugün' : (k === 1 ? 'Yarın' : dayNames[d.getDay()] + ' ' + d.getDate());
         const wCode = (daily.weather_code && typeof daily.weather_code[i] === 'number') ? daily.weather_code[i] : 3;
         const icon = getWeatherIcon(wCode, 0);
         const tMax = (daily.temperature_2m_max && typeof daily.temperature_2m_max[i] === 'number') ? Math.round(daily.temperature_2m_max[i]) + '°' : '--';
@@ -2088,14 +2124,15 @@
         const pop = (daily.precipitation_probability_max && typeof daily.precipitation_probability_max[i] === 'number') ? daily.precipitation_probability_max[i] : 0;
         const gust = (daily.wind_gusts_10m_max && typeof daily.wind_gusts_10m_max[i] === 'number') ? Math.round(daily.wind_gusts_10m_max[i]) : null;
         const wind = (daily.wind_speed_10m_max && typeof daily.wind_speed_10m_max[i] === 'number') ? Math.round(daily.wind_speed_10m_max[i]) : '--';
-        return '<div class="daily-row">'
+        rows.push('<div class="daily-row">'
           + '<span class="dr-day">' + label + '</span>'
           + '<span class="dr-icon">' + icon + '</span>'
           + '<span class="dr-temps"><span class="t-min">' + tMin + '</span> / ' + tMax + '</span>'
           + '<span class="dr-pop">💧 %' + pop + '</span>'
           + '<span class="dr-wind">' + (gust !== null ? (wind + '/' + gust) : wind) + ' km/s</span>'
-          + '</div>';
-      }).join('');
+          + '</div>');
+      }
+      els.dailyForecastList.innerHTML = rows.join('');
     }
 
     async function geocodePlace(query) {
@@ -2104,6 +2141,10 @@
       if (coordMatch) return { lat: parseFloat(coordMatch[1]), lon: parseFloat(coordMatch[2]), label: q };
       const key = q.toLowerCase();
       if (geocodeCache[key]) return geocodeCache[key];
+
+      const waitMs = 1100 - (Date.now() - lastNominatimTs);
+      if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
+      lastNominatimTs = Date.now();
 
       const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=tr&q=' + encodeURIComponent(q);
       const res = await fetch(url);
@@ -2141,10 +2182,8 @@
         const wayText = els.routeWayInput.value.trim();
         let way = wayOverride || null;
         if (!way && wayText) {
-          await new Promise(r => setTimeout(r, 1100));
           way = await geocodePlace(wayText);
         }
-        if (!startOverride && !endOverride) await new Promise(r => setTimeout(r, 1100));
         const end = endOverride || selectedEndCoord || await geocodePlace(els.routeEndInput.value);
         lastAnalyzedRoute = { start, end, way };
 
@@ -2227,11 +2266,11 @@
             radius: (i === 0 || i === samples.length - 1) ? 7 : 5,
             fillColor: (temp !== null && temp <= 3) ? '#38bdf8' : '#34d399',
             color: '#052016', weight: 2, fillOpacity: 1
-          }).addTo(routeMap).bindPopup('<b>' + s.name + ' (' + s.km + ' km)</b><br>' + timeLabel + ' • Rakım: ' + (ele !== null ? ele : '--') + ' m<br>Sıcaklık: ' + (temp !== null ? temp.toFixed(1) : '--') + '°C');
+          }).addTo(routeMap).bindPopup('<b>' + escHtml(s.name) + ' (' + s.km + ' km)</b><br>' + timeLabel + ' • Rakım: ' + (ele !== null ? ele : '--') + ' m<br>Sıcaklık: ' + (temp !== null ? temp.toFixed(1) : '--') + '°C');
           routeMarkers.push(marker);
 
           return '<div class="log-item"><div class="log-main">'
-            + '<div class="log-title">' + s.km + '. km • ' + s.name + ' ' + badge + '</div>'
+            + '<div class="log-title">' + s.km + '. km • ' + escHtml(s.name) + ' ' + badge + '</div>'
             + '<div class="log-meta">' + timeLabel + ' • Rakım: ' + (ele !== null ? ele + ' m' : '--')
             + ' • ' + (temp !== null ? temp.toFixed(1) + '°C' : '--')
             + ' (Hiss: ' + (feels !== null ? feels.toFixed(1) + '°C' : '--') + ')'
@@ -2242,7 +2281,7 @@
         if (way) {
           const wm = L.circleMarker([way.lat, way.lon], {
             radius: 7, fillColor: '#f59e0b', color: '#052016', weight: 2, fillOpacity: 1
-          }).addTo(routeMap).bindPopup('<b>Ara Durak: ' + way.label + '</b>');
+          }).addTo(routeMap).bindPopup('<b>Ara Durak: ' + escHtml(way.label) + '</b>');
           routeMarkers.push(wm);
         }
 
@@ -2258,7 +2297,7 @@
         selectedStartCoord = null;
         selectedEndCoord = null;
       } catch (err) {
-        els.routePointsList.innerHTML = '<div class="empty-state">Rota analiz edilemedi: ' + err.message + '</div>';
+        els.routePointsList.innerHTML = '<div class="empty-state">Rota analiz edilemedi: ' + escHtml(err.message) + '</div>';
       }
     }
 
@@ -2288,13 +2327,16 @@
     async function fetchOpenMeteo(lat, lon) {
       try {
         const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(5) + '&longitude=' + lon.toFixed(5)
-          + '&current=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation,weather_code,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_gusts_10m,wind_direction_10m'
+          + '&current=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation,snowfall,weather_code,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_gusts_10m,wind_direction_10m'
           + '&hourly=temperature_2m,precipitation_probability,snowfall,weather_code,pressure_msl,visibility,wind_speed_10m,wind_direction_10m'
           + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset'
-          + '&timezone=auto&forecast_days=7';
+          + '&timezone=auto&past_days=1&forecast_days=7';
         const res = await fetch(url);
         if (!res.ok) throw new Error('API yanıt vermedi');
         const data = await res.json();
+        const apiCurTime = (data.current && data.current.time) ? data.current.time : '';
+        const todayStr = apiCurTime ? apiCurTime.slice(0, 10) : '';
+
         if (data.current) {
           const c = data.current;
           currentTempC = c.temperature_2m;
@@ -2303,10 +2345,11 @@
           currentWindGustKmh = (typeof c.wind_gusts_10m === 'number') ? c.wind_gusts_10m : c.wind_speed_10m;
           currentWindDirDeg = c.wind_direction_10m;
           currentPrecipMm = (typeof c.precipitation === 'number') ? c.precipitation : 0;
+          currentSnowfall = (typeof c.snowfall === 'number') ? c.snowfall : 0;
           currentWxCode = (typeof c.weather_code === 'number') ? c.weather_code : 3;
           lastQnh = Math.round(c.pressure_msl * 10) / 10;
 
-          els.curWxIcon.textContent = getWeatherIcon(currentWxCode, 0);
+          els.curWxIcon.textContent = getWeatherIcon(currentWxCode, currentSnowfall);
           els.curWxDesc.textContent = getWeatherLabel(currentWxCode);
           els.qnhValue.textContent = lastQnh;
           els.surfacePressValue.textContent = Math.round(c.surface_pressure * 10) / 10;
@@ -2322,12 +2365,14 @@
           els.precipValue.textContent = c.precipitation;
           els.lapseTempValue.textContent = (c.temperature_2m - 3.25).toFixed(1);
         }
-        if (data.hourly) renderHourlyForecast(data.hourly);
+        if (data.hourly) renderHourlyForecast(data.hourly, apiCurTime);
         if (data.daily) {
-          renderDailyForecast(data.daily);
-          if (data.daily.sunrise && data.daily.sunset) {
-            sunriseIso = data.daily.sunrise[0];
-            sunsetIso = data.daily.sunset[0];
+          renderDailyForecast(data.daily, todayStr);
+          if (data.daily.time && data.daily.sunrise && data.daily.sunset) {
+            let todayIdx = todayStr ? data.daily.time.indexOf(todayStr) : 0;
+            if (todayIdx < 0) todayIdx = 0;
+            sunriseIso = data.daily.sunrise[todayIdx];
+            sunsetIso = data.daily.sunset[todayIdx];
             updateSunCountdown();
           }
         }
@@ -2342,7 +2387,7 @@
         }
         els.lastApiBtn.textContent = 'Son: ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
         lastApiFetch = Date.now();
-        els.errorMsg.textContent = '';
+        if (els.errorMsg.textContent.indexOf('Hava/basınç') !== -1) els.errorMsg.textContent = '';
       } catch (err) {
         els.errorMsg.textContent = 'Hava/basınç verisi alınamadı.';
       }
@@ -2352,7 +2397,7 @@
       const c = pos.coords;
       lastLat = c.latitude; lastLon = c.longitude;
       setStatus('active', 'GPS Aktif');
-      els.errorMsg.textContent = '';
+      if (els.errorMsg.textContent.indexOf('Konum') !== -1 || els.errorMsg.textContent.indexOf('GPS') !== -1) els.errorMsg.textContent = '';
       els.coordsShort.textContent = c.latitude.toFixed(4) + ', ' + c.longitude.toFixed(4);
       initMap(c.latitude, c.longitude);
 
@@ -2598,12 +2643,7 @@
     els.wakeLockBtn.addEventListener('click', async () => {
       if (!('wakeLock' in navigator)) { els.errorMsg.textContent = 'Bu tarayıcı desteklemiyor.'; return; }
       if (wakeLockDesired) {
-        wakeLockDesired = false;
-        if (wakeLock) {
-          await wakeLock.release();
-          wakeLock = null;
-        }
-        setWakeLockUI(false);
+        await releaseWakeLock();
       } else {
         wakeLockDesired = true;
         await requestWakeLock();
@@ -2642,6 +2682,7 @@
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       }
       resetSessionData();
+      releaseWakeLock();
       updateRecUI();
     });
 
@@ -2664,6 +2705,46 @@
     els.clearLogsBtn.addEventListener('click', () => { savedLogs = []; localStorage.removeItem('altimetre_logs'); renderLogs(); });
     els.exportGpxBtn.addEventListener('click', () => { exportGpx(); });
 
+    let orientationStarted = false;
+    function handleOrientationEvent(e) {
+      let heading = null;
+      if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
+        heading = e.webkitCompassHeading;
+      } else if (e.alpha !== null && e.absolute) {
+        heading = (360 - e.alpha) % 360;
+      }
+      if (heading === null) return;
+      currentHeadingDeg = heading;
+      const d = Math.round(heading) % 360;
+      const card = degToShortCompass(d);
+      els.compassValue.textContent = d + '°';
+      els.compassCard.textContent = card;
+      els.rideHeadingPill.textContent = card + ' ' + d + '°';
+      updateRelativeWind();
+    }
+
+    function startCompassListener() {
+      if (orientationStarted || !window.DeviceOrientationEvent) return;
+      orientationStarted = true;
+      window.addEventListener('deviceorientation', handleOrientationEvent);
+    }
+
+    if (els.compassBar && window.DeviceOrientationEvent) {
+      els.compassBar.addEventListener('click', async () => {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+          try {
+            const state = await DeviceOrientationEvent.requestPermission();
+            if (state === 'granted') startCompassListener();
+            else els.errorMsg.textContent = 'Pusula izni reddedildi.';
+          } catch (e) {
+            els.errorMsg.textContent = 'Pusula izni alınamadı.';
+          }
+        } else {
+          startCompassListener();
+        }
+      });
+    }
+
     setInterval(updateSunCountdown, 60000);
     setInterval(updateRideClock, 15000);
     updateRideClock();
@@ -2676,19 +2757,8 @@
       setStatus('', 'Aranıyor...');
       navigator.geolocation.getCurrentPosition(handlePosition, function(){}, { enableHighAccuracy: false, timeout: 8000 });
       navigator.geolocation.watchPosition(handlePosition, handleError, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
-      if (window.DeviceOrientationEvent) {
-        window.addEventListener('deviceorientation', function (e) {
-          if (e.alpha !== null && e.absolute) {
-            const heading = (360 - e.alpha) % 360;
-            currentHeadingDeg = heading;
-            const d = Math.round(heading) % 360;
-            const card = degToShortCompass(d);
-            els.compassValue.textContent = d + '°';
-            els.compassCard.textContent = card;
-            els.rideHeadingPill.textContent = card + ' ' + d + '°';
-            updateRelativeWind();
-          }
-        });
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+        startCompassListener();
       }
     } else {
       setStatus('error', 'Desteklenmiyor');
