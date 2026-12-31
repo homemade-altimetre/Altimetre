@@ -1377,7 +1377,7 @@
     let sunsetIso = null, sunriseIso = null;
     let maxAltitude = null, minAltitude = null, totalGain = 0, totalLoss = 0, totalDistanceM = 0;
     let lastStablePoint = null, lastLat = null, lastLon = null, lastQnh = null, lastApiFetch = 0;
-    let altHistory = [], trackPoints = [], wakeLock = null;
+    let altHistory = [], trackPoints = [], wakeLock = null, wakeLockDesired = false;
     let sessionMilestone = 0;
     const MAX_SPARK = 40;
 
@@ -1665,13 +1665,38 @@
       updateLiveTrackLayer();
     }
 
-    async function enableWakeLockAuto() {
-      if (!('wakeLock' in navigator) || wakeLock) return;
+    function setWakeLockUI(isOn) {
+      els.wakeLockBtn.classList.toggle('on', isOn);
+      els.wakeLockBtn.textContent = isOn ? 'Ekran Açık: Açık' : 'Ekran Açık: Kapalı';
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
       try {
         wakeLock = await navigator.wakeLock.request('screen');
-        els.wakeLockBtn.classList.add('on');
-        els.wakeLockBtn.textContent = 'Ekran Açık: Açık';
-      } catch (e) {}
+        setWakeLockUI(true);
+        wakeLock.addEventListener('release', () => {
+          wakeLock = null;
+          if (!wakeLockDesired || document.visibilityState !== 'visible') {
+            setWakeLockUI(false);
+          }
+        });
+      } catch (e) {
+        wakeLock = null;
+        setWakeLockUI(false);
+        els.errorMsg.textContent = 'Ekran kilidi aktif edilemedi.';
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && wakeLockDesired && !wakeLock) {
+        requestWakeLock();
+      }
+    });
+
+    async function enableWakeLockAuto() {
+      wakeLockDesired = true;
+      if (!wakeLock) await requestWakeLock();
     }
 
     els.startRecBtn.addEventListener('click', () => {
@@ -2035,7 +2060,7 @@
         const wDir = (hourly.wind_direction_10m && typeof hourly.wind_direction_10m[i] === 'number') ? hourly.wind_direction_10m[i] : null;
         const arrowRot = wDir !== null ? ((wDir + 180) % 360) : 0;
         const shortDir = wDir !== null ? degToShortCompass(wDir) : '';
-        const precipTxt = snow > 0 ? ('%' + pop + ' kar') : ('%' + pop + ' yağ');
+        const precipTxt = snow > 0 ? ('❄️ %' + pop) : ('💧 %' + pop);
         const windHtml = wDir !== null
           ? '<span class="hc-wind">' + wind + ' <span class="hc-wind-arrow" style="transform:rotate(' + arrowRot + 'deg)">↑</span>' + shortDir + '</span>'
           : '<span class="hc-wind">' + wind + ' km/s</span>';
@@ -2067,7 +2092,7 @@
           + '<span class="dr-day">' + label + '</span>'
           + '<span class="dr-icon">' + icon + '</span>'
           + '<span class="dr-temps"><span class="t-min">' + tMin + '</span> / ' + tMax + '</span>'
-          + '<span class="dr-pop">%' + pop + ' yağ</span>'
+          + '<span class="dr-pop">💧 %' + pop + '</span>'
           + '<span class="dr-wind">' + (gust !== null ? (wind + '/' + gust) : wind) + ' km/s</span>'
           + '</div>';
       }).join('');
@@ -2572,14 +2597,16 @@
 
     els.wakeLockBtn.addEventListener('click', async () => {
       if (!('wakeLock' in navigator)) { els.errorMsg.textContent = 'Bu tarayıcı desteklemiyor.'; return; }
-      if (wakeLock) {
-        await wakeLock.release(); wakeLock = null;
-        els.wakeLockBtn.classList.remove('on'); els.wakeLockBtn.textContent = 'Ekran Açık: Kapalı';
+      if (wakeLockDesired) {
+        wakeLockDesired = false;
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+        setWakeLockUI(false);
       } else {
-        try {
-          wakeLock = await navigator.wakeLock.request('screen');
-          els.wakeLockBtn.classList.add('on'); els.wakeLockBtn.textContent = 'Ekran Açık: Açık';
-        } catch (e) { els.errorMsg.textContent = 'Ekran kilidi aktif edilemedi.'; }
+        wakeLockDesired = true;
+        await requestWakeLock();
       }
     });
 
